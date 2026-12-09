@@ -36,6 +36,8 @@ const setProgress = (value) => {
 /* ---------------------------------------------------------------------- */
 
 let introDone = !wantsIntro;
+const hadLiquid = wantsIntro && root.classList.contains("fx-liquid");
+if (hadLiquid) root.classList.remove("fx-liquid");
 let introSkipped = false;
 let moveCanvasToHero = () => {};
 
@@ -48,6 +50,7 @@ const finishIntro = async (landAfter = 0) => {
     sessionStorage.setItem("arxIntro", "1");
   } catch {}
   root.classList.add("arx-flying");
+  if (hadLiquid) setTimeout(() => root.classList.add("fx-liquid"), 1500);
   intro.classList.add("is-leaving");
   introTop.classList.add("is-leaving");
   root.classList.remove("intro-pending");
@@ -390,10 +393,11 @@ const start = async () => {
       own: ["armR", "armL"],
       run(t, clock) {
         const e = envelope(clock, this.time);
-        arm("L", -2.4 * e, -0.1 * e);
-        arm("R", -2.4 * e, -0.1 * e);
-        fore("L", 0, 0.35 * e);
-        fore("R", 0, 0.35 * e);
+        // a Y shape: up and out, so the arms never pass through the head
+        arm("L", -1.2 * e, -0.12 * e);
+        arm("R", -1.2 * e, -0.12 * e);
+        fore("L", 0, 0.12 * e);
+        fore("R", 0, 0.12 * e);
         fingers("L", -0.5 * e);
         fingers("R", -0.5 * e);
         add("Spine", 0.14 * e);
@@ -818,9 +822,7 @@ const start = async () => {
   addEventListener("resize", resize);
 
   const dock = (animate) => {
-    // px-per-metre before the move, so the flight to the bubble starts where ARX is
-    const before = canvas.isConnected ? size.h / Math.max(SHOTS[shotName].height, SHOTS[shotName].width / (size.w / size.h)) : 0;
-    const lift = (SHOTS[shotName].look[1] - SHOTS.hero.look[1]) * before;
+    const wasOnScreen = canvas.isConnected;
     flight = null;
     stiff = 1;
     canvas.classList.remove("is-intro");
@@ -828,35 +830,31 @@ const start = async () => {
     resize();
     aimShot("hero", true);
     if (heroStatus) heroStatus.textContent = "online";
-    if (animate && before) {
-      const rect = canvas.getBoundingClientRect();
-      const after = size.h / Math.max(SHOTS.hero.height, SHOTS.hero.width / (size.w / size.h));
-      const dx = innerWidth / 2 - (rect.left + rect.width / 2);
-      const dy = innerHeight / 2 - (rect.top + rect.height / 2) + lift;
+    idle = true;
+    lastGesture = "";
+    if (animate && wasOnScreen) {
+      // rise from below the window's top edge with a little overshoot
+      const RISE_UP = 0.5;
+      let rise = 0;
+      gesture = null;
+      turntable.position.set(0, -1.3, 0);
+      turntable.rotation.set(0, 0, 0);
+      renderer.render(scene, camera); // so the moved canvas never shows a stale frame
       canvas.classList.add("is-ready");
-      const hero = stage.closest(".hero");
-      hero?.classList.add("is-landing");
-      setTimeout(() => hero?.classList.remove("is-landing"), 720);
-      act("cheer");
-      canvas.animate(
-        [
-          { transform: `translate(${dx}px, ${dy}px) scale(${(before / after).toFixed(3)})` },
-          { transform: `translate(${dx * 0.22}px, ${dy * 0.22 - 54}px) scale(1.1) rotate(-6deg)`, offset: 0.6 },
-          { transform: "none" },
-        ],
-        { duration: 700, easing: "cubic-bezier(0.3, 0.6, 0.25, 1)" }
-      );
-      setTimeout(() => {
-        const land = stage.getBoundingClientRect();
-        squash = 0.6;
-        idle = true;
-        act("wave");
-        ARX.burst?.(land.left + land.width / 2, land.top + land.height * 0.8, 22, 1.1);
-      }, 660);
+      flight = (dt) => {
+        rise += dt;
+        const p = Math.min(1, rise / RISE_UP);
+        const out = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2;
+        turntable.position.set(0, -1.3 * (1 - out) + bodyNow.y, 0);
+        turntable.rotation.set(0, spin, bodyNow.roll);
+        if (p >= 1) {
+          flight = null;
+          squash = 0.35;
+          act("wave");
+        }
+      };
     } else {
-      idle = true;
       nextGesture = 0.6;
-      lastGesture = "";
       requestAnimationFrame(() => canvas.classList.add("is-ready"));
     }
     run();
@@ -934,6 +932,8 @@ const start = async () => {
   const WIND = 0.26;
   const POKE = 0.1;
   const HOLD = 0.12;
+  const DUCK_AT = 0.22; // after the recoil starts
+  const DUCK = 0.26;
   const tipBone = rig3.get("RightHandIndex3")?.bone || headBone;
   const below = new THREE.Vector3(0, -1.7, 0);
   const ledge = new THREE.Vector3(0, -0.56, 0);
@@ -975,6 +975,7 @@ const start = async () => {
       t -= UP;
       if (t < WIND) {
         enter("wind");
+        intro.classList.add("is-wind"); // the whole scene tightens with the wind-up
         stiff = 2.2;
         const p = Math.sin((t / WIND) * Math.PI * 0.5);
         pos.copy(stand).setZ(-0.22 * p);
@@ -1008,6 +1009,9 @@ const start = async () => {
         pos.copy(stand).lerp(reachTo, s > 0 ? Math.max(-0.2, k) : 1);
         lean = 0.12 * Math.exp(-s * 6);
         yaw = 0.18 * Math.exp(-s * 3);
+        // ...then drop back down out of frame the way it came (ease-in)
+        const duck = THREE.MathUtils.clamp((s - DUCK_AT) / DUCK, 0, 1);
+        pos.y -= 2.4 * duck * duck;
       }
     }
     turntable.position.copy(pos);
@@ -1027,9 +1031,9 @@ const start = async () => {
   // the wallpaper underneath ripples out from the fingertip as it is revealed
   for (const delay of [0, 110, 240]) setTimeout(() => ARX.ripple?.(at.x, at.y), delay);
   ARX.burst?.(at.x, at.y, 54, 1.7);
-  await wait(HOLD * 1000);
-  if (introSkipped) return;
-  finishIntro(430);
+  ARX.boop = { x: at.x, y: at.y, t: performance.now() }; // windows burst out from here
+  // the page opens on the very frame the finger lands; ARX ducks and reappears
+  finishIntro((HOLD + DUCK_AT + DUCK) * 1000 + 40);
 };
 
 start().catch((error) => {

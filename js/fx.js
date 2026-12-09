@@ -21,7 +21,7 @@
   const isSmall = () => innerWidth < 760;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const VERSION = "20261208-8";
+  const VERSION = "20261208-9";
 
   const pointer = { x: innerWidth / 2, y: innerHeight / 2, sx: 0.5, sy: 0.5, seen: false };
   let scrollY = window.scrollY;
@@ -550,6 +550,24 @@ void main() {
     if (reduce) return;
     const isItem = el.classList.contains("gallery-item");
     const isPopup = el.classList.contains("popup-ad");
+    // Straight after the intro's boop the windows are thrown outward from the
+    // fingertip: nearest first, each landing with a small overshoot.
+    const boop = window.ARX.boop;
+    if (boop && performance.now() - boop.t < 500 && !isItem) {
+      const rect = el.getBoundingClientRect();
+      const dx = boop.x - (rect.left + rect.width / 2);
+      const dy = boop.y - (rect.top + rect.height / 2);
+      const far = Math.min(1, Math.hypot(dx, dy) / Math.hypot(innerWidth, innerHeight));
+      el.animate(
+        [
+          { opacity: 0, scale: 0.35, translate: `${(dx * 0.55).toFixed(0)}px ${(dy * 0.55).toFixed(0)}px` },
+          { opacity: 1, offset: 0.35 },
+          { opacity: 1, scale: 1, translate: "0 0" },
+        ],
+        { duration: 520, delay: 40 + far * 220, easing: "cubic-bezier(0.16, 1.25, 0.3, 1)", fill: "backwards" }
+      );
+      return;
+    }
     const from = isItem
       ? { opacity: 0, scale: 0.4, rotate: `${rand(-25, 25).toFixed(0)}deg` }
       : isPopup
@@ -854,6 +872,7 @@ void main() {
 
   let last = performance.now();
   let running = false;
+  let skip = 0;
   const frame = (now) => {
     if (document.hidden) {
       running = false;
@@ -866,7 +885,10 @@ void main() {
     pointer.sy += (pointer.y / innerHeight - pointer.sy) * Math.min(1, dt * 4);
     updateFlyers(time, dt);
     scrollKick *= Math.max(0, 1 - dt * 9);
-    drawGL(time, dt);
+    // While the intro covers the page the wallpaper shader only ticks over
+    // (every 4th frame) so the 3D intro gets the GPU; it is warm when revealed.
+    skip = (skip + 1) % 4;
+    if (!root.classList.contains("intro-pending") || skip === 0) drawGL(time, dt * (root.classList.contains("intro-pending") ? 4 : 1));
     drawSparks(dt);
     requestAnimationFrame(frame);
   };

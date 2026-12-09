@@ -604,11 +604,6 @@ html.intro-pending .profile-nav {
   pointer-events: auto;
 }
 
-/* while flying in from the intro ARX is in front of everything */
-.hero.is-landing {
-  z-index: 7;
-}
-
 /* what ARX is "saying": one word per gesture */
 .hero__say {
   position: absolute;
@@ -863,7 +858,7 @@ html.intro-pending .intro-top,
   pointer-events: none;
   -webkit-mask-image: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), transparent var(--iris), #000 calc(var(--iris) + 26px));
   mask-image: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), transparent var(--iris), #000 calc(var(--iris) + 26px));
-  animation: fx-iris 0.85s cubic-bezier(0.25, 0.6, 0.2, 1) forwards;
+  animation: fx-iris 0.6s cubic-bezier(0.1, 0.75, 0.2, 1) forwards, fx-burst 0.6s cubic-bezier(0.1, 0.75, 0.2, 1) forwards;
 }
 
 @keyframes fx-iris {
@@ -994,17 +989,21 @@ html.intro-pending .intro-top,
   }
 }
 
-/* the whole scene gets knocked back when the nose hits the glass */
-.intro[data-phase="boop"] {
-  animation: fx-boop-kick 0.5s var(--fx-spring);
+/* One curve for the whole scene: it sits slightly zoomed in, tightens during
+   the wind-up (anticipation), then bursts outward as the iris opens. */
+.intro {
+  scale: 1.07;
+  transform-origin: var(--bx, 50%) var(--by, 50%);
 }
 
-.intro.is-leaving[data-phase="boop"] {
-  animation: fx-iris 0.85s cubic-bezier(0.25, 0.6, 0.2, 1) forwards, fx-boop-kick 0.5s var(--fx-spring);
+.intro.is-wind {
+  scale: 1;
+  transition: scale 0.28s cubic-bezier(0.5, 0, 0.75, 0.5);
 }
 
-@keyframes fx-boop-kick {
-  from { scale: 1.05; }
+@keyframes fx-burst {
+  from { scale: 1; }
+  to { scale: 1.32; }
 }
 
 .intro-top {
@@ -1059,7 +1058,7 @@ html.intro-pending .intro-top,
 }
 
 .intro-top.is-leaving .intro__rim {
-  animation: fx-rim 0.85s cubic-bezier(0.25, 0.6, 0.2, 1) forwards;
+  animation: fx-rim 0.6s cubic-bezier(0.1, 0.75, 0.2, 1) forwards;
 }
 
 @keyframes fx-rim {
