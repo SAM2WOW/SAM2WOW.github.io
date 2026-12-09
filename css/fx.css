@@ -1,0 +1,1188 @@
+/*
+  Motion + glass layer ("the Flash layer").
+  Everything here is additive: remove this stylesheet and js/fx.js and the
+  site falls back to the plain Aero pages.
+*/
+
+:root {
+  --fx-mono: "Lucida Console", "SF Mono", Menlo, Consolas, monospace;
+  --fx-spring: cubic-bezier(0.2, 1.35, 0.3, 1);
+  --fx-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: fx-vt-out 0.28s cubic-bezier(0.5, 0, 1, 0.6) both;
+}
+
+::view-transition-new(root) {
+  animation: fx-vt-in 0.42s var(--fx-out) both;
+}
+
+@keyframes fx-vt-out {
+  to {
+    opacity: 0;
+    scale: 1.06;
+    filter: blur(8px);
+  }
+}
+
+@keyframes fx-vt-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* Background --------------------------------------------------------- */
+
+/* The photo used to be a fixed-attachment body background, which repaints on
+   every scroll frame. It now lives on its own composited layer, and the WebGL
+   canvas (when available) draws the liquid/glass version on top of it. */
+body {
+  background: #123a52 !important;
+}
+
+body::before {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  height: 100lvh;
+  content: "";
+  background:
+    linear-gradient(rgba(5, 35, 51, 0.18), rgba(3, 19, 34, 0.38)),
+    url("../assets/arx-y2k-background.jpg") center / cover no-repeat;
+}
+
+.fx-bg {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.fx-bg.is-on {
+  opacity: 1;
+}
+
+/* Flying icons + particles ------------------------------------------- */
+
+.fx-fly-layer {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.fx-fly-layer--front {
+  z-index: 40;
+}
+
+.fx-fly {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  height: auto;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  will-change: transform;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(4, 30, 60, 0.35));
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fx-fly-layer--front .fx-fly {
+  opacity: 0.92;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 6px rgba(4, 30, 60, 0.3));
+}
+
+.fx-fly--bubble {
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.06) 36%, rgba(120, 220, 255, 0.12) 70%, rgba(255, 255, 255, 0.42));
+  box-shadow: inset 0 -4px 9px rgba(105, 201, 64, 0.22), 0 4px 10px rgba(0, 40, 80, 0.18);
+  filter: none;
+}
+
+.fx-sparks {
+  position: fixed;
+  z-index: 90;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+/* Glass --------------------------------------------------------------- */
+
+.aero-window {
+  background: rgba(69, 128, 196, 0.26);
+}
+
+.aero-window::before {
+  background:
+    linear-gradient(transparent 20%, rgba(255, 255, 255, 0.55) 40%, transparent 41%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.2)),
+    rgba(69, 128, 196, 0.2);
+}
+
+.aero-window__titlebar {
+  -webkit-backdrop-filter: blur(3px) saturate(1.5);
+  backdrop-filter: blur(3px) saturate(1.5);
+}
+
+/* Moving specular glare that follows the pointer. */
+.aero-window::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--gx, 50%) var(--gy, -30%),
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.12) 35%,
+    transparent 62%
+  );
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 0.35s ease;
+}
+
+.aero-window.is-hot::after {
+  opacity: 1;
+}
+
+.web-button-marquee,
+.web-stamp-marquee {
+  border-color: rgba(190, 245, 255, 0.85);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 9% 25%, rgba(255, 255, 255, 0.95) 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 68%, rgba(255, 255, 255, 0.85) 0 1px, transparent 2px),
+    linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08) 45%, rgba(160, 235, 255, 0.22));
+  background-size: 46px 38px, 61px 45px, auto;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 10px 14px -8px rgba(255, 255, 255, 0.7),
+    0 6px 18px rgba(4, 40, 70, 0.35);
+  -webkit-backdrop-filter: blur(2px) saturate(1.4);
+  backdrop-filter: blur(2px) saturate(1.4);
+}
+
+.web-button-marquee::before,
+.web-stamp-marquee::before,
+.web-button-marquee::after,
+.web-stamp-marquee::after {
+  display: none;
+}
+
+.web-button-marquee,
+.web-stamp-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 26px, #000 calc(100% - 26px), transparent);
+}
+
+.web-button-marquee__group img,
+.web-stamp-marquee__group img {
+  transition: scale 0.25s var(--fx-spring), rotate 0.25s var(--fx-spring);
+}
+
+.web-button-marquee__group img:hover,
+.web-stamp-marquee__group img:hover {
+  outline: 0;
+  box-shadow: 0 6px 12px rgba(0, 30, 60, 0.4);
+  scale: 1.35;
+  rotate: -4deg;
+}
+
+/* Chromium can run an SVG displacement filter on the backdrop, which bends
+   whatever scrolls or flies underneath the glass in real time. */
+html.fx-liquid .profile-nav,
+html.fx-liquid .hero__bubble,
+html.fx-liquid .aero-window__titlebar,
+html.fx-liquid .lightbox__bar {
+  -webkit-backdrop-filter: url("#fx-liquid") blur(1.2px) saturate(1.6);
+  backdrop-filter: url("#fx-liquid") blur(1.2px) saturate(1.6);
+}
+
+/* Windows: reveal, tilt, float, drag ---------------------------------- */
+
+html.js .fx-r:not(.is-in) {
+  opacity: 0;
+}
+
+.fx-win {
+  translate: var(--dx, 0px) var(--dy, 0px);
+  rotate: var(--wob, 0deg);
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out, rotate 0.35s var(--fx-spring), box-shadow 0.3s ease;
+}
+
+.fx-win.is-hot {
+  box-shadow:
+    4px 14px 30px 2px rgba(0, 20, 50, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.67);
+}
+
+.fx-win.is-dragging {
+  z-index: 30;
+  cursor: grabbing;
+  transition: transform 0.25s ease-out;
+}
+
+.fx-win.is-settling {
+  transition: translate 0.7s var(--fx-spring), rotate 0.5s var(--fx-spring), transform 0.25s ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fx-win .aero-window__titlebar {
+    cursor: grab;
+  }
+
+  .fx-float.is-in:not(.is-dragging):not(.is-settling) {
+    animation: fx-float var(--fd, 7s) ease-in-out var(--fdel, 0s) infinite;
+  }
+}
+
+@keyframes fx-float {
+  0%,
+  100% {
+    translate: var(--dx, 0px) var(--dy, 0px);
+  }
+  50% {
+    translate: var(--dx, 0px) calc(var(--dy, 0px) - 6px);
+  }
+}
+
+/* Springy controls. */
+.aero-button,
+.profile-nav__button,
+.aero-caption-button,
+.wmp-control {
+  transition: scale 0.22s var(--fx-spring), translate 0.22s var(--fx-spring);
+}
+
+.aero-button:hover:not(:disabled),
+.profile-nav__button:hover:not(:disabled) {
+  scale: 1.06;
+}
+
+.aero-button:active:not(:disabled),
+.profile-nav__button:active:not(:disabled),
+.wmp-control:active:not(:disabled) {
+  scale: 0.93;
+}
+
+.social-link {
+  overflow: hidden;
+}
+
+.social-link::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: skewX(-20deg);
+}
+
+.social-link:hover::after {
+  left: 130%;
+  transition: left 0.55s ease;
+}
+
+.social-link:hover {
+  translate: 6px 0;
+}
+
+.social-link:hover .social-icon {
+  animation: fx-wiggle 0.5s var(--fx-spring);
+}
+
+.social-window.is-in .social-link {
+  animation: fx-pop 0.55s var(--fx-spring) backwards;
+}
+
+.social-window.is-in .social-link:nth-child(1) { animation-delay: 0.2s; }
+.social-window.is-in .social-link:nth-child(2) { animation-delay: 0.26s; }
+.social-window.is-in .social-link:nth-child(3) { animation-delay: 0.32s; }
+.social-window.is-in .social-link:nth-child(4) { animation-delay: 0.38s; }
+.social-window.is-in .social-link:nth-child(5) { animation-delay: 0.44s; }
+.social-window.is-in .social-link:nth-child(6) { animation-delay: 0.5s; }
+.social-window.is-in .social-link:nth-child(7) { animation-delay: 0.56s; }
+.social-window.is-in .social-link:nth-child(8) { animation-delay: 0.62s; }
+
+@keyframes fx-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: -24px 0;
+  }
+}
+
+@keyframes fx-wiggle {
+  0% { rotate: 0deg; scale: 1; }
+  30% { rotate: -18deg; scale: 1.35; }
+  60% { rotate: 14deg; scale: 1.2; }
+  100% { rotate: 0deg; scale: 1; }
+}
+
+/* Profile card juice. */
+.msn-avatar {
+  transition: rotate 0.5s var(--fx-spring), scale 0.5s var(--fx-spring);
+}
+
+.msn-avatar-wrap:hover .msn-avatar {
+  rotate: -5deg;
+  scale: 1.06;
+}
+
+.msn-avatar__status {
+  animation: fx-ping 2.2s ease-out infinite;
+}
+
+@keyframes fx-ping {
+  0% { box-shadow: 0 0 0 0 rgba(105, 230, 80, 0.8); }
+  70%,
+  100% { box-shadow: 0 0 0 10px rgba(105, 230, 80, 0); }
+}
+
+.msn-avatar__badge {
+  animation: fx-bob 2.6s ease-in-out infinite;
+}
+
+.msn-identity h1 strong {
+  background: linear-gradient(100deg, #153e5b 0 38%, #35b8ff 46%, #fff 50%, #35b8ff 54%, #153e5b 62% 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation: fx-shine 4.5s linear infinite;
+}
+
+@keyframes fx-shine {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}
+
+.msn-identity h1 .pixel-emoji {
+  animation: fx-bob 1.8s ease-in-out infinite;
+}
+
+.msn-identity h1 .pixel-emoji:nth-of-type(2) { animation-delay: -0.4s; }
+.msn-identity h1 .pixel-emoji:nth-of-type(3) { animation-delay: -0.8s; }
+
+@keyframes fx-bob {
+  0%,
+  100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+.msn-banner__sparkle {
+  animation: fx-twinkle 1.6s ease-in-out infinite;
+}
+
+@keyframes fx-twinkle {
+  0%,
+  100% { scale: 1; rotate: 0deg; opacity: 1; }
+  50% { scale: 1.5; rotate: 90deg; opacity: 0.6; }
+}
+
+.msn-profile-badges img {
+  transition: scale 0.2s var(--fx-spring), rotate 0.2s var(--fx-spring);
+}
+
+.msn-profile-badges img:hover {
+  scale: 1.25;
+  rotate: -3deg;
+}
+
+.status-window__picture {
+  transition: rotate 0.4s var(--fx-spring), scale 0.4s var(--fx-spring);
+}
+
+.status-window__picture:hover {
+  rotate: 3deg;
+  scale: 1.05;
+}
+
+.maimai-window__derakkuma {
+  animation: fx-dera 3s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+@keyframes fx-dera {
+  0%,
+  100% { rotate: -5deg; translate: 0 0; }
+  50% { rotate: 6deg; translate: 0 -5px; }
+}
+
+.wmp-cover {
+  transition: scale 0.3s var(--fx-spring);
+}
+
+.wmp-window.is-playing .wmp-cover {
+  animation: fx-beat 0.46s ease-in-out infinite alternate;
+}
+
+@keyframes fx-beat {
+  to { scale: 1.07; }
+}
+
+.wmp-screen {
+  position: relative;
+}
+
+.wmp-viz {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.wmp-window.is-playing .wmp-viz {
+  opacity: 0.9;
+}
+
+.wmp-cover,
+.wmp-track-info {
+  position: relative;
+  z-index: 1;
+}
+
+.popup-ad {
+  cursor: default;
+}
+
+.popup-ad__bar button {
+  cursor: pointer;
+}
+
+/* Dock (primary nav) --------------------------------------------------- */
+
+.profile-nav {
+  position: fixed;
+  z-index: 60;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: auto;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 16px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.1) 48%, rgba(120, 200, 255, 0.2) 52%, rgba(255, 255, 255, 0.28));
+  box-shadow:
+    inset 0 0 0 1px rgba(8, 51, 78, 0.35),
+    inset 0 1px 0 1px rgba(255, 255, 255, 0.8),
+    0 10px 30px rgba(0, 20, 45, 0.5);
+  translate: -50% 0;
+  -webkit-backdrop-filter: blur(9px) saturate(1.7);
+  backdrop-filter: blur(9px) saturate(1.7);
+  view-transition-name: dock;
+}
+
+html.js .profile-nav {
+  animation: fx-dock-in 0.9s var(--fx-spring) 0.25s backwards;
+}
+
+html.intro-pending .profile-nav {
+  animation-play-state: paused;
+}
+
+@keyframes fx-dock-in {
+  from {
+    opacity: 0;
+    translate: -50% 90px;
+  }
+}
+
+.profile-nav__button {
+  border-radius: 9px;
+}
+
+.profile-stage,
+.photos-stage {
+  padding-bottom: 120px;
+}
+
+/* Hero (3D mascot stage) ---------------------------------------------- */
+/* Frutiger Aero: sky, aurora light, a glass bubble and a glossy pedestal. */
+
+.profile-stage {
+  padding-top: clamp(26px, 7vh, 76px);
+}
+
+.hero {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: minmax(0, 680px) minmax(260px, 320px);
+  width: 100%;
+  gap: 26px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero__aurora {
+  position: absolute;
+  inset: 0 -6%;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 72%);
+}
+
+.hero__aurora i {
+  position: absolute;
+  top: 38%;
+  left: -10%;
+  width: 120%;
+  height: 26%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(185, 249, 134, 0.75), rgba(255, 255, 255, 0.9), rgba(95, 230, 255, 0.75), transparent);
+  filter: blur(22px);
+  opacity: 0.75;
+  rotate: -9deg;
+  animation: fx-aurora 9s ease-in-out infinite alternate;
+}
+
+.hero__aurora i:nth-child(2) {
+  top: 52%;
+  height: 16%;
+  background: linear-gradient(90deg, transparent, rgba(95, 230, 255, 0.8), rgba(255, 255, 255, 0.85), rgba(185, 249, 134, 0.6), transparent);
+  rotate: 7deg;
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes fx-aurora {
+  from { translate: -5% -14%; scale: 1 0.8; }
+  to { translate: 5% 14%; scale: 1.05 1.25; }
+}
+
+/* the one hero: ARX stands in a sheet of Aero glass and pokes out of it */
+.hero__pod {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 4 / 5;
+  justify-self: center;
+  margin: 0 0 -46px;
+}
+
+/* what ARX is "saying": one word per gesture */
+.hero__say {
+  position: absolute;
+  top: 6%;
+  right: 86%;
+  z-index: 2;
+  padding: 6px 12px 7px;
+  border: 1px solid rgba(39, 66, 80, 0.76);
+  border-radius: 6px;
+  color: #1e3d50;
+  background: linear-gradient(#fff, #f1f6f9 48%, #dfe9ee 52%, #f4f8fa);
+  box-shadow: inset 0 0 0 1px #fff, 0 5px 14px rgba(0, 30, 60, 0.35);
+  font: 13px / 1.2 "Segoe UI", "SegoeUI", "Noto Sans", "Helvetica Neue", sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.5;
+  transform-origin: 100% 100%;
+  transition: opacity 0.18s ease, scale 0.18s ease-in;
+  pointer-events: none;
+}
+
+.hero__say.is-on {
+  opacity: 1;
+  scale: 1;
+  transition: opacity 0.08s ease, scale 0.32s var(--fx-spring);
+}
+
+/* Vista glass: dark hairline outside, light hairline inside, soft blur, and
+   the two diagonal reflection streaks. The WebGL layer refracts behind it. */
+.hero__bubble {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 9px;
+  background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08) 26%, rgba(190, 225, 245, 0.06) 70%, rgba(255, 255, 255, 0.16));
+  box-shadow:
+    0 0 0 1px rgba(8, 30, 52, 0.62),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 12px 34px rgba(0, 20, 45, 0.5);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(7px) saturate(1.5);
+  backdrop-filter: blur(7px) saturate(1.5);
+  animation: fx-bubble-in 0.5s var(--fx-spring) 0.6s backwards;
+}
+
+.hero__bubble::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    118deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.2) 18.5% 31%,
+    transparent 31.5% 37%,
+    rgba(255, 255, 255, 0.11) 37.5% 43%,
+    transparent 43.5%
+  );
+}
+
+/* the bubble waits for ARX to land in it */
+html.intro-pending .hero__bubble,
+html.arx-flying .hero__bubble {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes fx-bubble-in {
+  from { opacity: 0; scale: 0.9; }
+}
+
+.hero__stage {
+  position: absolute;
+  inset: -12% -22% -4%;
+  pointer-events: none;
+}
+
+.hero-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  scale: 0.8;
+  filter: drop-shadow(0 12px 10px rgba(3, 40, 75, 0.3));
+  transition: opacity 0.5s ease, scale 0.8s var(--fx-spring);
+}
+
+.hero-canvas.is-ready {
+  opacity: 1;
+  scale: 1;
+}
+
+.hero-canvas.is-intro {
+  position: fixed;
+  z-index: 1001;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  transition: none;
+}
+
+.hero__poke {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero__poke:active {
+  cursor: grabbing;
+}
+
+.hero__poke:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -8px;
+}
+
+.hero__copy {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  padding-left: 6px;
+  pointer-events: none;
+}
+
+.hero__title {
+  display: grid;
+  gap: 4px;
+  text-shadow: 0 0 16px rgba(0, 70, 130, 0.8), 0 1px 2px rgba(0, 40, 80, 0.65);
+}
+
+.hero__title small,
+.hero__hint,
+.intro__caption,
+.intro__run small {
+  font: 400 10px / 1.4 var(--fx-mono);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.hero__title strong {
+  font: 300 clamp(44px, 7vw, 84px) / 1.02 "Segoe UI", "SegoeUI", "Noto Sans", "Helvetica Neue", sans-serif;
+  letter-spacing: -0.01em;
+  -webkit-box-reflect: below -0.12em linear-gradient(transparent 45%, rgba(255, 255, 255, 0.28));
+}
+
+.hero__title strong b {
+  font-weight: 600;
+}
+
+.hero__title span {
+  margin-top: 1.5em;
+  font-size: 14px;
+  opacity: 0.95;
+}
+
+.hero__hint {
+  margin: 0;
+  rotate: -2deg;
+  text-transform: lowercase;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 48%, rgba(120, 210, 255, 0.18) 52%, rgba(255, 255, 255, 0.26));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 14px rgba(0, 40, 80, 0.35);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-shadow: 0 1px 2px rgba(0, 40, 80, 0.85);
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(5px) saturate(1.5);
+  backdrop-filter: blur(5px) saturate(1.5);
+}
+
+.hero__hint i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #7be84f 45%, #2d8d24);
+  box-shadow: 0 0 6px #9dff6a;
+  animation: fx-ping 2.2s ease-out infinite;
+}
+
+.site-footer__replay {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(rgba(255, 255, 255, 0.35), rgba(40, 140, 220, 0.4));
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+}
+
+.site-footer__replay:hover {
+  background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(60, 180, 240, 0.6));
+}
+
+/* Intro ---------------------------------------------------------------- */
+/* A Flash-style preloader + opening, dressed as an Aero boot screen. */
+
+.intro,
+.intro-top {
+  display: none;
+}
+
+html.intro-pending,
+html.intro-pending body {
+  overflow: hidden;
+}
+
+html.intro-pending .intro,
+html.intro-pending .intro-top,
+.intro.is-leaving,
+.intro-top.is-leaving {
+  display: block;
+}
+
+.intro {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 78% 112%, rgba(190, 235, 110, 0.9) 0, rgba(60, 175, 120, 0.75) 20%, transparent 52%),
+    radial-gradient(ellipse at 12% -12%, rgba(120, 215, 255, 0.85), transparent 48%),
+    linear-gradient(155deg, #051d45, #0a4f9a 36%, #1193bd 66%, #6fd3bd);
+  font: var(--aero-font);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* the page "unfolds": an iris opens from the spot ARX booped */
+@property --iris {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.intro.is-leaving {
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), transparent var(--iris), #000 calc(var(--iris) + 26px));
+  mask-image: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), transparent var(--iris), #000 calc(var(--iris) + 26px));
+  animation: fx-iris 0.85s cubic-bezier(0.25, 0.6, 0.2, 1) forwards;
+}
+
+@keyframes fx-iris {
+  92% { opacity: 1; }
+  to { --iris: 150vmax; opacity: 0; }
+}
+
+.intro__aurora i {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 22vh;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--c), rgba(255, 255, 255, 0.85), var(--c2), transparent);
+  filter: blur(26px);
+  opacity: 0.7;
+  rotate: var(--r);
+  animation: fx-aurora var(--t) ease-in-out infinite alternate;
+  transition: opacity 0.8s ease, scale 1.2s var(--fx-out);
+}
+
+.intro__aurora i:nth-child(1) { top: 20%; --c: rgba(185, 249, 134, 0.8); --c2: rgba(95, 230, 255, 0.8); --r: -12deg; --t: 5s; }
+.intro__aurora i:nth-child(2) { top: 44%; --c: rgba(95, 230, 255, 0.9); --c2: rgba(255, 255, 255, 0.7); --r: 8deg; --t: 7s; }
+.intro__aurora i:nth-child(3) { top: 62%; --c: rgba(255, 255, 255, 0.8); --c2: rgba(185, 249, 134, 0.7); --r: -5deg; --t: 6s; }
+
+.intro[data-phase="load"] .intro__aurora i {
+  opacity: 0.35;
+}
+
+/* preloader: a plain Aero dialog with the green progress bar */
+.intro__loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  transition: opacity 0.2s ease, scale 0.2s ease-in;
+}
+
+.intro:not([data-phase="load"]) .intro__loader {
+  opacity: 0;
+  scale: 0.94;
+  pointer-events: none;
+}
+
+.intro__dialog {
+  width: min(100%, 380px);
+}
+
+.intro__dialog-body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px 22px;
+}
+
+.intro__dialog-body p {
+  margin: 0;
+  color: #1e3d50;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro__dialog .aero-progress__fill {
+  transition: width 0.2s ease-out;
+}
+
+/* titles: light type, glow, mirror reflection, masked wipes */
+.intro__run {
+  position: absolute;
+  right: 0;
+  bottom: 11vh;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(0, 40, 90, 0.7), 0 1px 2px rgba(0, 30, 70, 0.6);
+}
+
+.intro__run small {
+  font-size: clamp(9px, 1.1vw, 13px);
+}
+
+.intro__run strong {
+  font: 300 clamp(34px, 6vw, 84px) / 1.05 "Segoe UI", "SegoeUI", "Noto Sans", "Helvetica Neue", sans-serif;
+  letter-spacing: -0.02em;
+  -webkit-box-reflect: below -0.1em linear-gradient(transparent 45%, rgba(255, 255, 255, 0.22));
+}
+
+.intro__run strong b {
+  font-weight: 600;
+}
+
+.intro__run > * {
+  opacity: 0;
+}
+
+.intro[data-phase="fly"] .intro__run > * {
+  animation: fx-wipe-in 0.8s var(--fx-out) both;
+}
+
+.intro[data-phase="fly"] .intro__run strong { animation-delay: 0.3s; }
+
+@keyframes fx-wipe-in {
+  from {
+    opacity: 0;
+    translate: 60px 0;
+    filter: blur(12px);
+    clip-path: inset(-20% 100% -120% 0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: none;
+    clip-path: inset(-20% -10% -120% -10%);
+  }
+}
+
+.intro[data-phase="boop"] .intro__run > * {
+  opacity: 1;
+  animation: fx-fade-up 0.3s ease-in both;
+}
+
+@keyframes fx-fade-up {
+  to {
+    opacity: 0;
+    translate: 0 40px;
+    filter: blur(10px);
+  }
+}
+
+/* the whole scene gets knocked back when the nose hits the glass */
+.intro[data-phase="boop"] {
+  animation: fx-boop-kick 0.5s var(--fx-spring);
+}
+
+.intro.is-leaving[data-phase="boop"] {
+  animation: fx-iris 0.85s cubic-bezier(0.25, 0.6, 0.2, 1) forwards, fx-boop-kick 0.5s var(--fx-spring);
+}
+
+@keyframes fx-boop-kick {
+  from { scale: 1.05; }
+}
+
+.intro-top {
+  position: fixed;
+  z-index: 1002;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.intro__skip {
+  position: absolute;
+  right: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  pointer-events: auto;
+}
+
+.intro-top.is-leaving .intro__skip {
+  display: none;
+}
+
+/* a small glint right under the fingertip: 2 frames up, gone in 0.25 s */
+.intro__flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), #fff 2%, rgba(217, 246, 255, 0.5) 9%, transparent 22%);
+  opacity: 0;
+}
+
+.intro-top.is-out .intro__flash {
+  animation: fx-flash 0.28s ease-out both;
+}
+
+@keyframes fx-flash {
+  12% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* bright rim riding the edge of the iris as the page opens */
+.intro__rim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--bx, 50%) var(--by, 50%),
+    transparent calc(var(--iris) - 2px),
+    rgba(255, 255, 255, 0.95) var(--iris),
+    rgba(150, 235, 255, 0.55) calc(var(--iris) + 8px),
+    rgba(190, 255, 150, 0.3) calc(var(--iris) + 18px),
+    transparent calc(var(--iris) + 30px)
+  );
+  opacity: 0;
+}
+
+.intro-top.is-leaving .intro__rim {
+  animation: fx-rim 0.85s cubic-bezier(0.25, 0.6, 0.2, 1) forwards;
+}
+
+@keyframes fx-rim {
+  from { opacity: 1; }
+  80% { opacity: 1; }
+  to { --iris: 150vmax; opacity: 0; }
+}
+
+.intro__boop {
+  position: absolute;
+  top: var(--by, 50%);
+  left: var(--bx, 50%);
+}
+
+/* thin water rings from the fingertip, a beat apart */
+.intro__boop i {
+  position: absolute;
+  top: -60px;
+  left: -60px;
+  width: 120px;
+  height: 120px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(140, 240, 255, 0.5), 0 0 10px rgba(255, 255, 255, 0.7), inset 0 0 8px rgba(255, 255, 255, 0.6);
+  opacity: 0;
+}
+
+.intro-top.is-out .intro__boop i {
+  animation: fx-boop-ring 0.75s cubic-bezier(0.15, 0.7, 0.2, 1) both;
+}
+
+.intro-top.is-out .intro__boop i:nth-child(2) { animation-delay: 0.09s; }
+.intro-top.is-out .intro__boop i:nth-child(3) { animation-delay: 0.2s; }
+.intro-top.is-out .intro__boop i:nth-child(4) { display: none; }
+
+@keyframes fx-boop-ring {
+  from { opacity: 1; scale: 0.1; }
+  to { opacity: 0; scale: 5; }
+}
+
+.intro__boop b {
+  position: absolute;
+  bottom: clamp(44px, 10vh, 100px);
+  left: clamp(26px, 6vw, 84px);
+  padding: 5px 12px 6px;
+  border: 1px solid rgba(39, 66, 80, 0.76);
+  border-radius: 6px;
+  color: #1e3d50;
+  background: linear-gradient(#fff, #f1f6f9 48%, #dfe9ee 52%, #f4f8fa);
+  box-shadow: inset 0 0 0 1px #fff, 0 6px 18px rgba(0, 30, 60, 0.4);
+  font: 400 clamp(15px, 2vw, 20px) / 1.2 "Segoe UI", "SegoeUI", "Noto Sans", "Helvetica Neue", sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.intro-top.is-out .intro__boop b {
+  animation: fx-boop-word 1s ease-out 0.05s both;
+}
+
+@keyframes fx-boop-word {
+  0% { opacity: 0; scale: 0.3; }
+  9% { opacity: 1; scale: 1.22; }
+  22%, 72% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1; translate: 0 -18px; }
+}
+
+/* Small screens --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .hero__copy {
+    justify-items: center;
+    gap: 12px;
+    padding: 0;
+    text-align: center;
+  }
+
+  .hero__title {
+    justify-items: center;
+  }
+
+  .hero__title strong {
+    font-size: clamp(34px, 10vw, 54px);
+  }
+
+  .hero__title span {
+    margin-top: 1.1em;
+    font-size: 12px;
+  }
+
+  .hero__hint {
+    display: none;
+  }
+
+  .hero__pod {
+    width: min(64vw, 270px);
+    margin: 0 0 -30px;
+  }
+
+  .hero__say {
+    right: 78%;
+  }
+}
+
+@media (max-width: 760px) {
+  .profile-nav {
+    padding: 7px 8px;
+  }
+
+  .profile-nav__button {
+    flex: 0 1 auto;
+    min-width: 84px;
+    padding: 9px 14px;
+  }
+}
+
+@media (max-width: 1120px) {
+  /* In-flow popup grid: the hard offset shadow can poke past the viewport. */
+  .popup-zone {
+    padding-right: 5px;
+  }
+}
+
+/* Reduced motion: keep the glass, drop the perpetual movement. */
+@media (prefers-reduced-motion: reduce) {
+  .hero__aurora i,
+  .hero__bubble {
+    animation: none !important;
+  }
+}

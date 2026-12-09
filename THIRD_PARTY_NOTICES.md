@@ -75,3 +75,10 @@ Player simplified logo from
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Windows_Media_Player_simplified_logo.svg),
 where the simple geometric logo is identified as public domain. Windows Media
 Player and its logo may still be trademarks of Microsoft.
+
+## three.js
+
+`js/vendor/three.module.min.js`, `js/vendor/GLTFLoader.js` and
+`js/vendor/BufferGeometryUtils.js` are from
+[three.js](https://github.com/mrdoob/three.js) r170, Copyright 2010-2024
+Three.js Authors, distributed under the MIT License.

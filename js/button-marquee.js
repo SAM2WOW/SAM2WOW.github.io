@@ -146,52 +146,41 @@
 
     buttonFiles.forEach((file) => {
       const image = document.createElement("img");
-      image.src = `assets/web-buttons/${file}`;
       image.alt = "";
       image.width = 88;
       image.height = 31;
+      image.loading = "lazy"; // only the buttons near the viewport are fetched
       image.decoding = "async";
+      image.src = `/assets/web-buttons/${file}`;
       fragment.append(image);
     });
 
     group.append(fragment);
   });
 
+  // [file, width at 55px tall] — explicit widths let the browser lazy-load
+  // stamps that are still off-screen without the track changing size.
   const stampFiles = shuffled([
-    "y2k-tumblr.gif",
-    "neko-atsume.gif",
-    "twin-dance.gif",
-    "silly.jpg",
-    "ceiling-cat.gif",
-    "dancing-kitty-cat.gif",
-    "y2k-inline-pe6lwn.gif",
-    "y2k-pbbaqr.gif",
-    "pastel-19.png",
-    "y2k-inline-p1crmc.gif",
-    "y2k-oto1nb.gif",
-    "art-of-not-liking-you.gif",
-    "rgd9okc.jpg",
-    "lpytvn.png",
-    "never-understood-the-hate.png",
-    "db13uc6.png",
-    "dbssspy.png",
-    "weekender-girl-remix.gif",
-    "28603857.gif",
-    "seweraat-15.png",
-    "y2k-pbbaqr-8.jpg",
-    "y2k-omejxd.png",
-    "y2k-p4od43.png",
+    ["28603857.gif", 99], ["art-of-not-liking-you.gif", 97], ["ceiling-cat.gif", 97],
+    ["dancing-kitty-cat.gif", 97], ["db13uc6.png", 97], ["dbssspy.png", 102], ["lpytvn.png", 97],
+    ["neko-atsume.gif", 97], ["never-understood-the-hate.png", 97], ["pastel-19.png", 97],
+    ["rgd9okc.jpg", 95], ["seweraat-15.png", 97], ["silly.jpg", 97], ["twin-dance.gif", 97],
+    ["weekender-girl-remix.gif", 110], ["y2k-inline-p1crmc.gif", 97], ["y2k-inline-pe6lwn.gif", 97],
+    ["y2k-omejxd.png", 97], ["y2k-oto1nb.gif", 97], ["y2k-p4od43.png", 97], ["y2k-pbbaqr-8.jpg", 96],
+    ["y2k-pbbaqr.gif", 110], ["y2k-tumblr.gif", 97],
   ]);
 
   document.querySelectorAll("[data-stamp-group]").forEach((group) => {
     const fragment = document.createDocumentFragment();
 
-    stampFiles.forEach((file) => {
+    stampFiles.forEach(([file, width]) => {
       const image = document.createElement("img");
-      image.src = `assets/web-stamps/${file}`;
       image.alt = "";
+      image.width = width;
       image.height = 55;
+      image.loading = "lazy";
       image.decoding = "async";
+      image.src = `/assets/web-stamps/${file}`;
       fragment.append(image);
     });
 

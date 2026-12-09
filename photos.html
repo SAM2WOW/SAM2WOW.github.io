@@ -9,20 +9,25 @@
     <link rel="canonical" href="https://arxu.gay/photos" />
     <link rel="icon" type="image/webp" href="/assets/windows-live-photo-gallery-logo.webp" />
     <link rel="apple-touch-icon" href="/assets/windows-live-photo-gallery-logo.webp" />
-    <link rel="stylesheet" href="/css/base.css?v=20260803-16" />
-    <link rel="stylesheet" href="/css/aero-components.css?v=20260803-16" />
-    <link rel="stylesheet" href="/css/demo.css?v=20260803-26" />
-    <link rel="stylesheet" href="/css/photos.css?v=20260817-1" />
+    <script>document.documentElement.classList.add("js");</script>
+    <link rel="preload" as="image" href="/assets/arx-y2k-background.jpg" fetchpriority="high" />
+    <link rel="stylesheet" href="/css/base.css?v=20261208-6" />
+    <link rel="stylesheet" href="/css/aero-components.css?v=20261208-6" />
+    <link rel="stylesheet" href="/css/demo.css?v=20261208-6" />
+    <link rel="stylesheet" href="/css/photos.css?v=20261208-6" />
+    <link rel="stylesheet" href="/css/fx.css?v=20261208-6" />
+    <script src="/js/fx.js?v=20261208-6" defer></script>
+    <script src="/js/photos.js?v=20261208-6" defer></script>
   </head>
   <body>
     <main class="photos-stage">
       <div class="gallery-shell">
         <div class="y2k-frame-decor" aria-hidden="true">
-          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--songcat" src="/assets/photos/decor/songcat.gif" alt="" />
-          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--handheld" src="/assets/photos/decor/handheld-cat.gif" alt="" />
-          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--bear" src="/assets/photos/decor/pink-bear.gif" alt="" />
-          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--dreaming" src="/assets/photos/decor/dreaming-cat.gif" alt="" />
-          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--blast" src="/assets/photos/decor/yellow-blast.gif" alt="" />
+          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--songcat" loading="lazy" decoding="async" src="/assets/photos/decor/songcat.gif" alt="" />
+          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--handheld" loading="lazy" decoding="async" src="/assets/photos/decor/handheld-cat.gif" alt="" />
+          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--bear" loading="lazy" decoding="async" src="/assets/photos/decor/pink-bear.gif" alt="" />
+          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--dreaming" loading="lazy" decoding="async" src="/assets/photos/decor/dreaming-cat.gif" alt="" />
+          <img class="y2k-frame-decor__sprite y2k-frame-decor__sprite--blast" loading="lazy" decoding="async" src="/assets/photos/decor/yellow-blast.gif" alt="" />
         </div>
 
         <section class="aero-window gallery-window" aria-labelledby="gallery-title">
@@ -60,7 +65,7 @@
               <h3 id="asha-2026"><span>2026 - 8 items</span></h3>
               <div class="gallery-grid">
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0044.jpg" aria-describedby="photo-info-0044"><img src="/assets/photos/nokia-asha-210/photo-0044.jpg" alt="Canine fursuiter relaxing in a leather armchair" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0044.jpg" aria-describedby="photo-info-0044"><img src="/assets/photos/nokia-asha-210/thumbs/photo-0044.webp" decoding="async" alt="Canine fursuiter relaxing in a leather armchair" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-0044">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Asha 210</span>
@@ -69,7 +74,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0038.jpg" aria-describedby="photo-info-0038"><img src="/assets/photos/nokia-asha-210/photo-0038.jpg" alt="Blue and yellow fursuiter posing beside a boat" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0038.jpg" aria-describedby="photo-info-0038"><img src="/assets/photos/nokia-asha-210/thumbs/photo-0038.webp" decoding="async" alt="Blue and yellow fursuiter posing beside a boat" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-0038">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Asha 210</span>
@@ -79,7 +84,7 @@
                 </figure>
                 <figure class="gallery-item gallery-item--video">
                   <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/video-0003.webm" aria-label="Open Video 0003" aria-describedby="video-info-0003">
-                    <video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+                    <video muted loop playsinline preload="none" poster="/assets/photos/nokia-asha-210/thumbs/video-0003.webp" aria-hidden="true">
                       <source src="/assets/photos/nokia-asha-210/video-0003.webm" type="video/webm" />
                     </video>
                   </a>
@@ -91,7 +96,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0032.jpg" aria-describedby="photo-info-0032"><img src="/assets/photos/nokia-asha-210/photo-0032.jpg" alt="Brown and white canine fursuiter posing at night" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0032.jpg" aria-describedby="photo-info-0032"><img src="/assets/photos/nokia-asha-210/thumbs/photo-0032.webp" decoding="async" alt="Brown and white canine fursuiter posing at night" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-0032">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Asha 210</span>
@@ -100,7 +105,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0033.jpg" aria-describedby="photo-info-0033"><img src="/assets/photos/nokia-asha-210/photo-0033.jpg" alt="Brown and white canine fursuiter standing with arms open at night" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0033.jpg" aria-describedby="photo-info-0033"><img src="/assets/photos/nokia-asha-210/thumbs/photo-0033.webp" decoding="async" alt="Brown and white canine fursuiter standing with arms open at night" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-0033">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Asha 210</span>
@@ -109,7 +114,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0031.jpg" aria-describedby="photo-info-0031"><img src="/assets/photos/nokia-asha-210/photo-0031.jpg" alt="Close-up portrait of a brown and white canine fursuiter at night" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0031.jpg" aria-describedby="photo-info-0031"><img src="/assets/photos/nokia-asha-210/thumbs/photo-0031.webp" decoding="async" alt="Close-up portrait of a brown and white canine fursuiter at night" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-0031">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Asha 210</span>
@@ -118,7 +123,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-2026-07-31-22-00-35.jpg" aria-describedby="photo-info-jul-31"><img src="/assets/photos/nokia-asha-210/photo-2026-07-31-22-00-35.jpg" alt="Close-up portrait of a gray wolf fursuiter" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-2026-07-31-22-00-35.jpg" aria-describedby="photo-info-jul-31"><img src="/assets/photos/nokia-asha-210/thumbs/photo-2026-07-31-22-00-35.webp" decoding="async" alt="Close-up portrait of a gray wolf fursuiter" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-jul-31">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Asha 210</span>
@@ -127,7 +132,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0014.jpg" aria-describedby="photo-info-0014"><img src="/assets/photos/nokia-asha-210/photo-0014.jpg" alt="Blue and yellow fursuiter wearing bright glasses and waving" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-asha-210/photo-0014.jpg" aria-describedby="photo-info-0014"><img src="/assets/photos/nokia-asha-210/thumbs/photo-0014.webp" loading="lazy" decoding="async" alt="Blue and yellow fursuiter wearing bright glasses and waving" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-0014">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Asha 210</span>
@@ -152,7 +157,7 @@
               <h3 id="lumia-2026"><span>2026 - 8 items</span></h3>
               <div class="gallery-grid">
                 <figure class="gallery-item gallery-item--photo gallery-item--portrait">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-035.jpg" aria-describedby="photo-info-lumia-035"><img src="/assets/photos/nokia-lumia-1020/wp-20260619-035.jpg" alt="Black and white canine fursuiter looking up at the camera" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-035.jpg" data-view="/assets/photos/nokia-lumia-1020/view/wp-20260619-035.webp" aria-describedby="photo-info-lumia-035"><img src="/assets/photos/nokia-lumia-1020/thumbs/wp-20260619-035.webp" loading="lazy" decoding="async" alt="Black and white canine fursuiter looking up at the camera" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-lumia-035">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Lumia 1020</span>
@@ -161,7 +166,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--portrait">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-034.jpg" aria-describedby="photo-info-lumia-034"><img src="/assets/photos/nokia-lumia-1020/wp-20260619-034.jpg" alt="Black and white canine fursuiter making peace signs" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-034.jpg" data-view="/assets/photos/nokia-lumia-1020/view/wp-20260619-034.webp" aria-describedby="photo-info-lumia-034"><img src="/assets/photos/nokia-lumia-1020/thumbs/wp-20260619-034.webp" loading="lazy" decoding="async" alt="Black and white canine fursuiter making peace signs" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-lumia-034">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Lumia 1020</span>
@@ -170,7 +175,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--portrait">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-033.jpg" aria-describedby="photo-info-lumia-033"><img src="/assets/photos/nokia-lumia-1020/wp-20260619-033.jpg" alt="Brown and white canine fursuiter posing with raised arms" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-033.jpg" data-view="/assets/photos/nokia-lumia-1020/view/wp-20260619-033.webp" aria-describedby="photo-info-lumia-033"><img src="/assets/photos/nokia-lumia-1020/thumbs/wp-20260619-033.webp" loading="lazy" decoding="async" alt="Brown and white canine fursuiter posing with raised arms" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-lumia-033">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Lumia 1020</span>
@@ -179,7 +184,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--portrait">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-027.jpg" aria-describedby="photo-info-lumia-027"><img src="/assets/photos/nokia-lumia-1020/wp-20260619-027.jpg" alt="Orange fox fursuiter holding both paws toward the camera" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-027.jpg" data-view="/assets/photos/nokia-lumia-1020/view/wp-20260619-027.webp" aria-describedby="photo-info-lumia-027"><img src="/assets/photos/nokia-lumia-1020/thumbs/wp-20260619-027.webp" loading="lazy" decoding="async" alt="Orange fox fursuiter holding both paws toward the camera" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-lumia-027">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Lumia 1020</span>
@@ -188,7 +193,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-026.jpg" aria-describedby="photo-info-lumia-026"><img src="/assets/photos/nokia-lumia-1020/wp-20260619-026.jpg" alt="Turquoise canine and bird fursuiters posing together" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-026.jpg" data-view="/assets/photos/nokia-lumia-1020/view/wp-20260619-026.webp" aria-describedby="photo-info-lumia-026"><img src="/assets/photos/nokia-lumia-1020/thumbs/wp-20260619-026.webp" loading="lazy" decoding="async" alt="Turquoise canine and bird fursuiters posing together" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-lumia-026">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Lumia 1020</span>
@@ -198,7 +203,7 @@
                 </figure>
                 <figure class="gallery-item gallery-item--video gallery-item--portrait">
                   <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/hl-2026-06-19-20-39-14.mp4" aria-label="Open Lumia Video from June 19, 2026" aria-describedby="video-info-lumia-203914">
-                    <video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+                    <video muted loop playsinline preload="none" poster="/assets/photos/nokia-lumia-1020/thumbs/hl-2026-06-19-20-39-14.webp" aria-hidden="true">
                       <source src="/assets/photos/nokia-lumia-1020/hl-2026-06-19-20-39-14-preview.webm" type="video/webm" />
                     </video>
                   </a>
@@ -210,7 +215,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-013.jpg" aria-describedby="photo-info-lumia-013"><img src="/assets/photos/nokia-lumia-1020/wp-20260619-013.jpg" alt="Close-up of a blue and yellow fursuiter wearing bright glasses" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-013.jpg" aria-describedby="photo-info-lumia-013"><img src="/assets/photos/nokia-lumia-1020/thumbs/wp-20260619-013.webp" loading="lazy" decoding="async" alt="Close-up of a blue and yellow fursuiter wearing bright glasses" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-lumia-013">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Lumia 1020</span>
@@ -219,7 +224,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-011.jpg" aria-describedby="photo-info-lumia-011"><img src="/assets/photos/nokia-lumia-1020/wp-20260619-011.jpg" alt="Blue and yellow and turquoise fursuiters posing together" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/nokia-lumia-1020/wp-20260619-011.jpg" aria-describedby="photo-info-lumia-011"><img src="/assets/photos/nokia-lumia-1020/thumbs/wp-20260619-011.webp" loading="lazy" decoding="async" alt="Blue and yellow and turquoise fursuiters posing together" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-lumia-011">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Nokia Lumia 1020</span>
@@ -258,7 +263,7 @@
               <h3 id="cyber-shot-2026"><span>2026 - 4 items</span></h3>
               <div class="gallery-grid">
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00258.jpg" aria-describedby="photo-info-cyber-shot-00258"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00258.jpg" alt="Black and white canine fursuiter posing with a camera" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00258.jpg" data-view="/assets/photos/sony-cyber-shot-dsc-tx10/view/dsc00258.webp" aria-describedby="photo-info-cyber-shot-00258"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/thumbs/dsc00258.webp" loading="lazy" decoding="async" alt="Black and white canine fursuiter posing with a camera" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-cyber-shot-00258">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Sony Cyber-shot DSC-TX10</span>
@@ -267,7 +272,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00254.jpg" aria-describedby="photo-info-cyber-shot-00254"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00254.jpg" alt="Gray and blue canine fursuiter wrapped in a blanket outdoors" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00254.jpg" data-view="/assets/photos/sony-cyber-shot-dsc-tx10/view/dsc00254.webp" aria-describedby="photo-info-cyber-shot-00254"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/thumbs/dsc00254.webp" loading="lazy" decoding="async" alt="Gray and blue canine fursuiter wrapped in a blanket outdoors" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-cyber-shot-00254">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Sony Cyber-shot DSC-TX10</span>
@@ -276,7 +281,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00208.jpg" aria-describedby="photo-info-cyber-shot-00208"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00208.jpg" alt="Close-up of an orange and black canine fursuiter at night" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00208.jpg" data-view="/assets/photos/sony-cyber-shot-dsc-tx10/view/dsc00208.webp" aria-describedby="photo-info-cyber-shot-00208"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/thumbs/dsc00208.webp" loading="lazy" decoding="async" alt="Close-up of an orange and black canine fursuiter at night" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-cyber-shot-00208">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Sony Cyber-shot DSC-TX10</span>
@@ -285,7 +290,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00114.jpg" aria-describedby="photo-info-cyber-shot-00114"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00114.jpg" alt="Seattle waterfront Ferris wheel and neon signs at dusk" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/sony-cyber-shot-dsc-tx10/dsc00114.jpg" data-view="/assets/photos/sony-cyber-shot-dsc-tx10/view/dsc00114.webp" aria-describedby="photo-info-cyber-shot-00114"><img src="/assets/photos/sony-cyber-shot-dsc-tx10/thumbs/dsc00114.webp" loading="lazy" decoding="async" alt="Seattle waterfront Ferris wheel and neon signs at dusk" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-cyber-shot-00114">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> Sony Cyber-shot DSC-TX10</span>
@@ -311,7 +316,7 @@
               <div class="gallery-grid">
                 <figure class="gallery-item gallery-item--video gallery-item--wide">
                   <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0045.mp4" aria-label="Open Nintendo 2DS XL Video HNI 0045" aria-describedby="video-info-nintendo-0045">
-                    <video autoplay muted loop playsinline preload="auto" aria-hidden="true">
+                    <video muted loop playsinline preload="none" poster="/assets/photos/new-nintendo-2ds-xl/thumbs/hni-0045.webp" aria-hidden="true">
                       <source src="/assets/photos/new-nintendo-2ds-xl/hni-0045-preview.webm" type="video/webm" />
                     </video>
                   </a>
@@ -323,7 +328,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0044.jpg" aria-describedby="photo-info-nintendo-0044"><img src="/assets/photos/new-nintendo-2ds-xl/hni-0044.jpg" alt="Close-up of a blue and purple fursuiter" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0044.jpg" aria-describedby="photo-info-nintendo-0044"><img src="/assets/photos/new-nintendo-2ds-xl/thumbs/hni-0044.webp" loading="lazy" decoding="async" alt="Close-up of a blue and purple fursuiter" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-nintendo-0044">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> New Nintendo 2DS XL</span>
@@ -332,7 +337,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0040.jpg" aria-describedby="photo-info-nintendo-0040"><img src="/assets/photos/new-nintendo-2ds-xl/hni-0040.jpg" alt="Green dinosaur fursuiter wearing star-shaped glasses" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0040.jpg" aria-describedby="photo-info-nintendo-0040"><img src="/assets/photos/new-nintendo-2ds-xl/thumbs/hni-0040.webp" loading="lazy" decoding="async" alt="Green dinosaur fursuiter wearing star-shaped glasses" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-nintendo-0040">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> New Nintendo 2DS XL</span>
@@ -341,7 +346,7 @@
                   </figcaption>
                 </figure>
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0039.jpg" aria-describedby="photo-info-nintendo-0039"><img src="/assets/photos/new-nintendo-2ds-xl/hni-0039.jpg" alt="Blue and green and orange and cream fursuiters posing together" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0039.jpg" aria-describedby="photo-info-nintendo-0039"><img src="/assets/photos/new-nintendo-2ds-xl/thumbs/hni-0039.webp" loading="lazy" decoding="async" alt="Blue and green and orange and cream fursuiters posing together" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-nintendo-0039">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> New Nintendo 2DS XL</span>
@@ -356,7 +361,7 @@
               <h3 id="nintendo-2023"><span>2023 - 1 item</span></h3>
               <div class="gallery-grid">
                 <figure class="gallery-item gallery-item--photo gallery-item--wide">
-                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0018.jpg" aria-describedby="photo-info-nintendo-0018"><img src="/assets/photos/new-nintendo-2ds-xl/hni-0018.jpg" alt="Small black and tan puppy sitting on a wooden floor" /></a>
+                  <a class="gallery-item__media" href="/assets/photos/new-nintendo-2ds-xl/hni-0018.jpg" aria-describedby="photo-info-nintendo-0018"><img src="/assets/photos/new-nintendo-2ds-xl/thumbs/hni-0018.webp" loading="lazy" decoding="async" alt="Small black and tan puppy sitting on a wooden floor" /></a>
                   <figcaption class="gallery-tooltip" id="photo-info-nintendo-0018">
                     <strong>Photo details</strong>
                     <span><b>Camera:</b> New Nintendo 2DS XL</span>
@@ -372,7 +377,7 @@
       </div>
 
       <nav class="profile-nav" aria-label="Primary navigation">
-        <a class="profile-nav__button" href="https://arxu.gay/">Home</a>
+        <a class="profile-nav__button" href="/">Home</a>
         <a class="profile-nav__button" href="/photos" aria-current="page">Photos</a>
         <button class="profile-nav__button" type="button" disabled>Blogs</button>
       </nav>
