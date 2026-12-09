@@ -69,7 +69,10 @@
           var forced = /(?:\?|&)intro=1(?:&|$)/.test(location.search);
           var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
           var gl = !!window.WebGLRenderingContext;
-          if (gl && (forced || (!calm && !sessionStorage.getItem("arxIntro")))) {
+          // plays on the first visit of a session and again on every refresh
+          var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+          var fresh = !sessionStorage.getItem("arxIntro") || (nav && nav.type === "reload");
+          if (gl && (forced || (!calm && fresh))) {
             root.classList.add("intro-pending");
             // start the model download now, in parallel with three.js
             window.__arxGlb = fetch("/assets/3d/arx.glb");
@@ -78,16 +81,16 @@
       })();
     </script>
     <link rel="preload" as="image" href="/assets/arx-y2k-background.jpg" fetchpriority="high" />
-    <link rel="stylesheet" href="/css/base.css?v=20261208-6" />
-    <link rel="stylesheet" href="/css/aero-components.css?v=20261208-6" />
-    <link rel="stylesheet" href="/css/demo.css?v=20261208-6" />
-    <link rel="stylesheet" href="/css/fx.css?v=20261208-6" />
+    <link rel="stylesheet" href="/css/base.css?v=20261208-8" />
+    <link rel="stylesheet" href="/css/aero-components.css?v=20261208-8" />
+    <link rel="stylesheet" href="/css/demo.css?v=20261208-8" />
+    <link rel="stylesheet" href="/css/fx.css?v=20261208-8" />
     <script type="importmap">
       { "imports": { "three": "/js/vendor/three.module.min.js" } }
     </script>
-    <script src="/js/fx.js?v=20261208-6" defer></script>
-    <script src="/js/button-marquee.js?v=20261208-6" defer></script>
-    <script src="/js/media-player.js?v=20261208-6" defer></script>
+    <script src="/js/fx.js?v=20261208-8" defer></script>
+    <script src="/js/button-marquee.js?v=20261208-8" defer></script>
+    <script src="/js/media-player.js?v=20261208-8" defer></script>
   </head>
   <body>
     <div class="intro" id="intro" data-phase="load" role="presentation">
@@ -126,7 +129,6 @@
           </div>
         </div>
         <div class="hero__pod">
-          <div class="hero__bubble" aria-hidden="true"></div>
           <span class="hero__say" data-hero-say aria-hidden="true"></span>
           <div class="hero__stage" data-hero-stage></div>
           <button class="hero__poke" type="button" data-hero-poke aria-label="Boop ARX (drag to spin the 3D model)"></button>

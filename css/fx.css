@@ -543,7 +543,7 @@ html.intro-pending .profile-nav {
 
 .hero {
   position: relative;
-  z-index: 6;
+  z-index: 4; /* under the windows, so ARX can stand behind one */
   display: grid;
   grid-template-columns: minmax(0, 680px) minmax(260px, 320px);
   width: 100%;
@@ -552,6 +552,7 @@ html.intro-pending .profile-nav {
   justify-content: center;
   margin-bottom: 6px;
   color: #fff;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -592,13 +593,20 @@ html.intro-pending .profile-nav {
   to { translate: 5% 14%; scale: 1.05 1.25; }
 }
 
-/* the one hero: ARX stands in a sheet of Aero glass and pokes out of it */
+/* the one hero: ARX stands behind the first window of the column below and
+   leans over its top edge, so only the upper half of the body shows */
 .hero__pod {
   position: relative;
   width: min(100%, 300px);
   aspect-ratio: 4 / 5;
   justify-self: center;
-  margin: 0 0 -46px;
+  margin: 0 0 -212px;
+  pointer-events: auto;
+}
+
+/* while flying in from the intro ARX is in front of everything */
+.hero.is-landing {
+  z-index: 7;
 }
 
 /* what ARX is "saying": one word per gesture */
@@ -1152,7 +1160,7 @@ html.intro-pending .intro-top,
 
   .hero__pod {
     width: min(64vw, 270px);
-    margin: 0 0 -30px;
+    margin: 0 0 clamp(-190px, -45vw, -120px);
   }
 
   .hero__say {
@@ -1185,4 +1193,9 @@ html.intro-pending .intro-top,
   .hero__bubble {
     animation: none !important;
   }
+}
+
+/* the width/height attributes are only there to reserve space while loading */
+.status-window__picture img {
+  height: auto;
 }

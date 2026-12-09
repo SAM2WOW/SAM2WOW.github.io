@@ -86,7 +86,7 @@ const loadModelBytes = async () => {
   const total = Number(response.headers.get("content-length")) || MODEL_BYTES;
   if (!response.body) {
     const buffer = await response.arrayBuffer();
-    setProgress(1);
+    setProgress(0.8);
     return buffer;
   }
   const reader = response.body.getReader();
@@ -97,7 +97,7 @@ const loadModelBytes = async () => {
     if (done) break;
     chunks.push(value);
     received += value.length;
-    setProgress(Math.min(0.99, 0.08 + (received / total) * 0.91));
+    setProgress(Math.min(0.8, 0.08 + (received / total) * 0.72)); // the last 20% is preparation
   }
   const bytes = new Uint8Array(received);
   let offset = 0;
@@ -112,7 +112,7 @@ const start = async () => {
   setProgress(0.08); // three.js itself has arrived
   const buffer = await loadModelBytes();
   const gltf = await new GLTFLoader().parseAsync(buffer, "/assets/3d/");
-  setProgress(1);
+  setProgress(0.86);
 
   /* -------------------------------------------------------------------- */
   /* Scene                                                                 */
@@ -265,11 +265,11 @@ const start = async () => {
     const sway = Math.sin(time * 0.73);
     const bounce = 0.5 + 0.5 * Math.sin(time * 1.9 + 0.6);
     const mood = THREE.MathUtils.smoothstep(Math.sin(time * 0.23), -0.25, 0.25);
-    add("Hips", -0.05, sway * 0.07 * w, 0.07 + sway * 0.03 * w);
+    add("Hips", -0.05, sway * 0.04 * w, 0.07 + sway * 0.03 * w);
     add("Spine", 0.04 + breath * 0.014, -sway * 0.04 * w, -0.06 - sway * 0.03 * w);
     add("Chest", -0.05 + breath * 0.025, 0, -0.03);
     add("Neck", 0.04, 0, 0.03);
-    add("Head", 0.02 + bounce * 0.02, 0, 0.1 + Math.sin(time * 0.55) * 0.07 * w);
+    add("Head", 0.02 + bounce * 0.02, 0, 0.07 + Math.sin(time * 0.55) * 0.05 * w);
     add("LeftShoulder", 0, 0, 0.1 - breath * 0.03);
     add("RightShoulder", 0, 0, -0.1 + breath * 0.03);
     // right paw: always up by the chest, wrist flopped
@@ -517,7 +517,7 @@ const start = async () => {
     // straight-on intro shot: ARX flies at the lens from far away
     boop: { dir: [0, 0.02, 1], look: [0, 1.22, 0], height: 1.6, width: 1.15, shift: 0 },
     // resting framing inside the page hero
-    hero: { dir: [0.16, 0.1, 1], look: [0, 0.86, 0], height: 1.98, width: 1.5, shift: 0 },
+    hero: { dir: [0.04, 0.05, 1], look: [0, 0.86, 0], height: 1.98, width: 1.5, shift: 0 },
   };
   const rig = { pos: new THREE.Vector3(), look: new THREE.Vector3(), shift: 0 };
   const goal = { pos: new THREE.Vector3(), look: new THREE.Vector3(), shift: 0 };
@@ -545,7 +545,8 @@ const start = async () => {
     const h = canvas.clientHeight || canvas.parentElement?.clientHeight || innerHeight;
     if (!w || !h) return;
     size = { w, h };
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    // full-screen during the intro, so a lower cap there keeps it smooth
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, canvas.classList.contains("is-intro") ? 1.5 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     aimShot(shotName, true);
@@ -573,8 +574,9 @@ const start = async () => {
       const rect = canvas.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height * 0.3;
-      look.tx = THREE.MathUtils.clamp((event.clientX - cx) / (innerWidth * 0.5), -1, 1);
-      look.ty = THREE.MathUtils.clamp((event.clientY - cy) / (innerHeight * 0.6), -1, 1);
+      // a glance toward the pointer, never a full turn away from the viewer
+      look.tx = THREE.MathUtils.clamp((event.clientX - cx) / (innerWidth * 0.6), -0.6, 0.6);
+      look.ty = THREE.MathUtils.clamp((event.clientY - cy) / (innerHeight * 0.9), -0.45, 0.4);
       pointerAt = performance.now();
       const near = Math.hypot(event.clientX - cx, event.clientY - (rect.top + rect.height / 2)) < rect.width * 0.75;
       if (near && !pointerNear && idle && !gesture) {
@@ -688,8 +690,16 @@ const start = async () => {
     // eyes on the pointer; when it has been still for a while, glance around
     let gx = look.tx;
     let gy = look.ty;
-    if (performance.now() - pointerAt > 2600) {
-      if (time > wander.until) wander = { x: (Math.random() - 0.5) * 1.3, y: (Math.random() - 0.4) * 0.7, until: time + 1.2 + Math.random() * 2 };
+    if (performance.now() - pointerAt > 1800) {
+      // pointer is resting: look straight at the viewer, with a short glance aside now and then
+      if (time > wander.until) {
+        const glance = Math.random() < 0.3;
+        wander = {
+          x: glance ? (Math.random() - 0.5) * 0.7 : 0,
+          y: glance ? (Math.random() - 0.5) * 0.3 : 0,
+          until: time + (glance ? 0.9 : 2.5 + Math.random() * 3),
+        };
+      }
       gx = wander.x;
       gy = wander.y;
     }
@@ -759,7 +769,7 @@ const start = async () => {
     if (flight) flight(dt);
     else {
       turntable.position.set(0, bodyNow.y, 0);
-      turntable.rotation.set(0, spin + look.x * 0.16 * follow, bodyNow.roll);
+      turntable.rotation.set(0, spin + look.x * 0.1 * follow, bodyNow.roll);
     }
   };
 
@@ -824,6 +834,9 @@ const start = async () => {
       const dx = innerWidth / 2 - (rect.left + rect.width / 2);
       const dy = innerHeight / 2 - (rect.top + rect.height / 2) + lift;
       canvas.classList.add("is-ready");
+      const hero = stage.closest(".hero");
+      hero?.classList.add("is-landing");
+      setTimeout(() => hero?.classList.remove("is-landing"), 720);
       act("cheer");
       canvas.animate(
         [
@@ -853,14 +866,49 @@ const start = async () => {
   /* Intro timeline                                                        */
   /* -------------------------------------------------------------------- */
 
+  // Everything that could hitch on first use is done here, while the loading
+  // dialog is still up: textures go to the GPU, shaders compile, one frame is
+  // drawn, and the wallpaper and fonts the page needs are decoded.
+  const settle = (promise, ms) => Promise.race([promise, wait(ms)]);
+  const decoded = (url) => {
+    const image = new Image();
+    image.src = url;
+    return image.decode().catch(() => {});
+  };
+  const warm = async () => {
+    model.traverse((node) => {
+      if (node.material?.map) renderer.initTexture(node.material.map);
+    });
+    try {
+      await renderer.compileAsync(scene, camera);
+    } catch {}
+    renderer.render(scene, camera);
+    setProgress(0.94);
+    await settle(
+      Promise.all([
+        document.fonts?.ready,
+        decoded("/assets/arx-y2k-background.jpg"),
+        new Promise((resolve) => (document.readyState === "complete" ? resolve() : addEventListener("load", resolve, { once: true }))),
+      ]),
+      2500
+    );
+    // let the main thread go idle once before anything starts moving
+    await settle(new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))), 200);
+    setProgress(1);
+  };
+
   if (introDone) {
     // No intro this visit (or it was skipped while loading): just pop in.
+    stage.append(canvas);
+    resize();
+    aimShot("hero", true);
+    await warm();
     dock(false);
     return;
   }
 
   moveCanvasToHero = () => dock(true);
-  canvas.classList.add("is-intro", "is-ready");
+  canvas.classList.add("is-intro");
   document.body.append(canvas);
   resize();
   aimShot("boop", true);
@@ -868,6 +916,13 @@ const start = async () => {
   // start already posed instead of springing out of a T-pose
   GESTURES.peek.run(0, 0);
   for (const joint of rig3.values()) joint.value = [...joint.target];
+
+  turntable.position.set(0, -1.7, 0); // under the screen, where the entrance starts
+  await warm();
+  if (introDone) return; // skipped while preparing
+  await wait(260); // let "100%" be seen
+  if (introDone) return;
+  canvas.classList.add("is-ready");
 
   // pop up from under the screen -> look around -> stand up -> cock the
   // finger -> boop the glass with the right index finger -> bounce back
@@ -962,7 +1017,6 @@ const start = async () => {
 
   intro.dataset.phase = "fly";
   run();
-  renderer.compile(scene, camera);
 
   const at = (await Promise.race([booped, wait(6000)])) || { x: innerWidth / 2, y: innerHeight / 2 };
   if (introSkipped) return;
