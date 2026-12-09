@@ -81,16 +81,22 @@
       })();
     </script>
     <link rel="preload" as="image" href="/assets/arx-y2k-background.jpg" fetchpriority="high" />
-    <link rel="stylesheet" href="/css/base.css?v=20261208-9" />
-    <link rel="stylesheet" href="/css/aero-components.css?v=20261208-9" />
-    <link rel="stylesheet" href="/css/demo.css?v=20261208-9" />
-    <link rel="stylesheet" href="/css/fx.css?v=20261208-9" />
+    <link rel="stylesheet" href="/css/base.css?v=20261208-11" />
+    <link rel="stylesheet" href="/css/aero-components.css?v=20261208-11" />
+    <link rel="stylesheet" href="/css/demo.css?v=20261208-11" />
+    <link rel="stylesheet" href="/css/fx.css?v=20261208-11" />
     <script type="importmap">
       { "imports": { "three": "/js/vendor/three.module.min.js" } }
     </script>
-    <script src="/js/fx.js?v=20261208-9" defer></script>
-    <script src="/js/button-marquee.js?v=20261208-9" defer></script>
-    <script src="/js/media-player.js?v=20261208-9" defer></script>
+    <script src="/js/fx.js?v=20261208-11" defer></script>
+    <script src="/js/button-marquee.js?v=20261208-11" defer></script>
+    <script src="/js/media-player.js?v=20261208-11" defer></script>
+    <script>
+      // arriving through a page-to-page transition: skip this page's own entrance of shared pieces
+      addEventListener("pagereveal", function (event) {
+        if (event.viewTransition) document.documentElement.classList.add("vt-arrive");
+      });
+    </script>
   </head>
   <body>
     <div class="intro" id="intro" data-phase="load" role="presentation">
@@ -111,7 +117,6 @@
           </div>
         </section>
       </div>
-      <div class="intro__run" aria-hidden="true"><strong>My <b>ARX</b> Space</strong></div>
     </div>
     <div class="intro-top" id="intro-top">
       <button class="aero-button intro__skip" type="button" data-intro-skip>Skip intro</button>
@@ -120,6 +125,7 @@
       <div class="intro__boop" aria-hidden="true"><i></i><i></i><i></i><b>boop!</b></div>
     </div>
 
+    <div class="intro-title" id="intro-title" aria-hidden="true"><strong>My <b>ARX</b> Space</strong></div>
     <main class="profile-stage">
       <header class="hero">
         <div class="hero__aurora" aria-hidden="true"><i></i><i></i></div>

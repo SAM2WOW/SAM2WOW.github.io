@@ -21,7 +21,7 @@
   const isSmall = () => innerWidth < 760;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const VERSION = "20261208-9";
+  const VERSION = "20261208-11";
 
   const pointer = { x: innerWidth / 2, y: innerHeight / 2, sx: 0.5, sy: 0.5, seen: false };
   let scrollY = window.scrollY;
@@ -548,23 +548,25 @@ void main() {
   const reveal = (el, index) => {
     el.classList.add("is-in");
     if (reduce) return;
+    // the intro's welcome title glides onto this one, so it must not move
+    if (el.classList.contains("hero__copy") && root.classList.contains("arx-title")) return;
     const isItem = el.classList.contains("gallery-item");
     const isPopup = el.classList.contains("popup-ad");
     // Straight after the intro's boop the windows are thrown outward from the
     // fingertip: nearest first, each landing with a small overshoot.
     const boop = window.ARX.boop;
-    if (boop && performance.now() - boop.t < 500 && !isItem) {
+    if (boop && performance.now() - boop.t < 500 && !isItem && !el.classList.contains("hero__copy")) {
       const rect = el.getBoundingClientRect();
       const dx = boop.x - (rect.left + rect.width / 2);
       const dy = boop.y - (rect.top + rect.height / 2);
       const far = Math.min(1, Math.hypot(dx, dy) / Math.hypot(innerWidth, innerHeight));
       el.animate(
         [
-          { opacity: 0, scale: 0.35, translate: `${(dx * 0.55).toFixed(0)}px ${(dy * 0.55).toFixed(0)}px` },
-          { opacity: 1, offset: 0.35 },
+          { opacity: 0, scale: 0.5, translate: `${(dx * 0.45).toFixed(0)}px ${(dy * 0.45).toFixed(0)}px` },
+          { opacity: 1, offset: 0.3 },
           { opacity: 1, scale: 1, translate: "0 0" },
         ],
-        { duration: 520, delay: 40 + far * 220, easing: "cubic-bezier(0.16, 1.25, 0.3, 1)", fill: "backwards" }
+        { duration: 820, delay: 30 + far * 300, easing: "cubic-bezier(0.22, 1.08, 0.3, 1)", fill: "backwards" }
       );
       return;
     }

@@ -39,6 +39,28 @@ let introDone = !wantsIntro;
 const hadLiquid = wantsIntro && root.classList.contains("fx-liquid");
 if (hadLiquid) root.classList.remove("fx-liquid");
 let introSkipped = false;
+const introTitle = document.getElementById("intro-title");
+let titleMorphing = false;
+const endTitle = () => {
+  root.classList.remove("arx-title");
+  introTitle?.remove();
+};
+// The welcome title glides from the middle of the screen to where the page's
+// own title sits, then hands over to it.
+const morphTitle = () => {
+  const target = document.querySelector(".hero__title strong");
+  const moving = introTitle?.querySelector("strong");
+  if (!target || !moving || !introTitle.classList.contains("is-in")) return endTitle();
+  const to = target.getBoundingClientRect();
+  const from = moving.getBoundingClientRect();
+  titleMorphing = true;
+  const move = introTitle.animate(
+    [{ transform: "none" }, { transform: `translate(${(to.left - from.left).toFixed(1)}px, ${(to.top - from.top).toFixed(1)}px)` }],
+    { duration: 900, delay: 120, easing: "cubic-bezier(0.5, 0, 0.15, 1)", fill: "forwards" }
+  );
+  move.finished.then(endTitle, endTitle);
+  setTimeout(endTitle, 1100);
+};
 let moveCanvasToHero = () => {};
 
 // The intro layer irises open from the middle and the page unfolds under it.
@@ -50,7 +72,11 @@ const finishIntro = async (landAfter = 0) => {
     sessionStorage.setItem("arxIntro", "1");
   } catch {}
   root.classList.add("arx-flying");
-  if (hadLiquid) setTimeout(() => root.classList.add("fx-liquid"), 1500);
+  if (hadLiquid) {
+    // the liquid backdrop comes back only once everything has landed and the page is idle
+    const on = () => root.classList.add("fx-liquid");
+    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(on, { timeout: 1500 }) : on()), landAfter + 2200);
+  }
   intro.classList.add("is-leaving");
   introTop.classList.add("is-leaving");
   root.classList.remove("intro-pending");
@@ -62,6 +88,8 @@ const finishIntro = async (landAfter = 0) => {
   await wait(1100);
   intro.remove();
   introTop.remove();
+  root.classList.remove("arx-warm");
+  if (!titleMorphing) endTitle();
 };
 
 if (wantsIntro) {
@@ -834,7 +862,7 @@ const start = async () => {
     lastGesture = "";
     if (animate && wasOnScreen) {
       // rise from below the window's top edge with a little overshoot
-      const RISE_UP = 0.5;
+      const RISE_UP = 0.8;
       let rise = 0;
       gesture = null;
       turntable.position.set(0, -1.3, 0);
@@ -844,12 +872,12 @@ const start = async () => {
       flight = (dt) => {
         rise += dt;
         const p = Math.min(1, rise / RISE_UP);
-        const out = 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2;
+        const out = 1 + 1.9 * (p - 1) ** 3 + 0.9 * (p - 1) ** 2; // soft, small overshoot
         turntable.position.set(0, -1.3 * (1 - out) + bodyNow.y, 0);
         turntable.rotation.set(0, spin, bodyNow.roll);
         if (p >= 1) {
           flight = null;
-          squash = 0.35;
+          squash = 0.18;
           act("wave");
         }
       };
@@ -916,6 +944,7 @@ const start = async () => {
   for (const joint of rig3.values()) joint.value = [...joint.target];
 
   turntable.position.set(0, -1.7, 0); // under the screen, where the entrance starts
+  root.classList.add("arx-warm");
   await warm();
   if (introDone) return; // skipped while preparing
   await wait(260); // let "100%" be seen
@@ -926,9 +955,9 @@ const start = async () => {
   // finger -> boop the glass with the right index finger -> bounce back
   // Pacing (seconds). Short build-up, a clear anticipation, then the poke
   // lands in ~6 frames and holds on the glass just long enough to read.
-  const RISE = 0.5;
-  const LOOK = 0.62;
-  const UP = 0.34;
+  const RISE = 0.42;
+  const LOOK = 0.36;
+  const UP = 0.28;
   const WIND = 0.26;
   const POKE = 0.1;
   const HOLD = 0.12;
@@ -1020,6 +1049,7 @@ const start = async () => {
   };
 
   intro.dataset.phase = "fly";
+  setTimeout(() => introTitle?.classList.add("is-in"), 200);
   run();
 
   const at = (await Promise.race([booped, wait(6000)])) || { x: innerWidth / 2, y: innerHeight / 2 };
@@ -1033,7 +1063,10 @@ const start = async () => {
   ARX.burst?.(at.x, at.y, 54, 1.7);
   ARX.boop = { x: at.x, y: at.y, t: performance.now() }; // windows burst out from here
   // the page opens on the very frame the finger lands; ARX ducks and reappears
+  if (introTitle?.classList.contains("is-in")) root.classList.add("arx-title"); // the page title waits for the hand-over
+  introTitle?.classList.add("is-on"); // stays displayed (and keeps its finished animation) past the intro
   finishIntro((HOLD + DUCK_AT + DUCK) * 1000 + 40);
+  morphTitle();
 };
 
 start().catch((error) => {
