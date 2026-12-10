@@ -97,11 +97,8 @@
     frame.classList.remove("is-loading");
     const details = item.figure.querySelector(".gallery-tooltip");
     info.replaceChildren();
-    const title = document.createElement("strong");
-    title.textContent = (item.isVideo ? item.link.getAttribute("aria-label")?.replace(/^Open /, "") : item.thumb.alt) || "Photo";
-    info.append(title);
     details?.querySelectorAll("span").forEach((line, i) => {
-      if (i > 1) return; // camera + date
+      if (i > 1) return; // camera and capture time or duration
       const span = document.createElement("span");
       span.textContent = line.textContent;
       info.append(span);
@@ -111,6 +108,7 @@
 
     if (item.isVideo) {
       const video = document.createElement("video");
+      video.setAttribute("aria-label", item.link.getAttribute("aria-label")?.replace(/^Open /, "") || "Video");
       video.src = item.link.href;
       video.poster = item.thumb.poster;
       video.controls = true;
