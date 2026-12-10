@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tag People · Arxu Photo Gallery</title>
+    <link rel="stylesheet" href="/editor.css" />
+    <script src="/editor.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="app-heading">
+        <p>Arxu Photo Gallery</p>
+        <h1>Tag People</h1>
+      </div>
+      <div class="save-area">
+        <span id="save-status" role="status"></span>
+        <button id="save" class="primary" type="button" disabled>Save tags</button>
+      </div>
+    </header>
+    <main class="workspace">
+      <section class="library" aria-label="Gallery media">
+        <div class="filters">
+          <label class="search">Search<input id="search" type="search" placeholder="Name, camera, or filename" /></label>
+          <label>Camera<select id="camera"><option value="">All cameras</option></select></label>
+          <label class="check"><input id="untagged" type="checkbox" /> Untagged only</label>
+        </div>
+        <p id="results" role="status">Loading gallery…</p>
+        <div id="items" class="items"></div>
+      </section>
+      <section id="selection" class="selection" aria-label="Selected item" hidden>
+        <div id="preview" class="preview"></div>
+        <div class="selection-details">
+          <div class="selection-heading">
+            <div>
+              <h2 id="item-title"></h2>
+              <p id="item-meta"></p>
+            </div>
+            <div class="browse">
+              <button id="previous" type="button" aria-label="Previous item">‹</button>
+              <button id="next" type="button" aria-label="Next item">›</button>
+            </div>
+          </div>
+          <section class="people" aria-labelledby="people-title">
+            <h3 id="people-title">People</h3>
+            <ul id="tags" class="tags" aria-label="Tagged people"></ul>
+            <form id="tag-form">
+              <label>Name or @handle<input id="name" placeholder="Name or @username" list="known-names" autocomplete="off" required /></label>
+              <label>Website <span>(optional)</span><input id="website" placeholder="example.com/profile" inputmode="url" autocomplete="off" /></label>
+              <datalist id="known-names"></datalist>
+              <button type="submit">Add tag</button>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
