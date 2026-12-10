@@ -54,6 +54,10 @@
   box.innerHTML = `
     <div class="lightbox__backdrop" data-close></div>
     <button class="lightbox__button lightbox__close" type="button" data-close aria-label="Close viewer">×</button>
+    <details class="lightbox__people" hidden>
+      <summary>People</summary>
+      <div class="lightbox__people-list"></div>
+    </details>
     <div class="lightbox__stage" data-close><div class="lightbox__frame"></div></div>
     <div class="lightbox__bar">
       <button class="lightbox__button" type="button" data-step="-1" aria-label="Previous">‹</button>
@@ -65,6 +69,8 @@
   document.body.append(box);
   const frame = box.querySelector(".lightbox__frame");
   const info = box.querySelector(".lightbox__info");
+  const people = box.querySelector(".lightbox__people");
+  const peopleList = people.querySelector(".lightbox__people-list");
   const count = box.querySelector(".lightbox__count");
   const original = box.querySelector(".lightbox__original");
   const closeButton = box.querySelector(".lightbox__close");
@@ -97,12 +103,21 @@
     frame.classList.remove("is-loading");
     const details = item.figure.querySelector(".gallery-tooltip");
     info.replaceChildren();
-    details?.querySelectorAll("span").forEach((line, i) => {
-      if (i > 1) return; // camera and capture time or duration
+    const [camera, time, peopleLine] = details?.querySelectorAll(":scope > span") ?? [];
+    [camera, time].filter(Boolean).forEach((line) => {
       const span = document.createElement("span");
       span.textContent = line.textContent;
       info.append(span);
     });
+    if (people.contains(document.activeElement)) closeButton.focus({ preventScroll: true });
+    people.open = false;
+    people.hidden = !peopleLine || (!peopleLine.hasAttribute("data-people") && peopleLine.textContent.trim() === "People: Not tagged");
+    peopleList.replaceChildren();
+    if (!people.hidden) {
+      const tags = peopleLine.cloneNode(true);
+      tags.querySelector("b")?.remove();
+      peopleList.append(tags);
+    }
     count.textContent = `${index + 1} / ${items.length}`;
     original.href = item.link.href;
 
@@ -246,7 +261,8 @@
     else if (event.key === "ArrowLeft") step(-1);
     else if (event.key === "Tab") {
       // keep focus inside the dialog
-      const focusable = [...box.querySelectorAll("button, a[href], video[controls]")].filter((el) => el.offsetParent !== null);
+      const focusable = [...box.querySelectorAll("button, summary, details[open] a[href], .lightbox__original[href], video[controls]")]
+        .filter((el) => el.offsetParent !== null);
       const first = focusable[0];
       const lastEl = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {

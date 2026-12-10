@@ -358,6 +358,15 @@ body {
   display: none;
 }
 
+.gallery-tooltip a,
+.lightbox__people-list a {
+  color: #07579b;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .gallery-item:hover,
   .gallery-item:focus-within {
@@ -396,6 +405,17 @@ body {
     border-left: 1px solid #767676;
     background: #fffef2;
     transform: translate(-50%, 5px) rotate(45deg);
+  }
+
+  .gallery-tooltip:has(a) {
+    pointer-events: auto;
+  }
+
+  .gallery-tooltip:has(a)::after {
+    position: absolute;
+    inset: -10px 0 auto;
+    height: 10px;
+    content: "";
   }
 
   .gallery-tooltip strong,
@@ -749,6 +769,35 @@ html:not(.js) .gallery-item__media video {
   top: calc(10px + env(safe-area-inset-top, 0px));
   right: 12px;
   background: linear-gradient(#f5a9a0, #d0392b 52%, #f08a70);
+}
+
+.lightbox__people {
+  position: absolute;
+  z-index: 2;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  max-width: min(320px, calc(100% - 64px));
+}
+
+.lightbox__people summary {
+  width: max-content;
+  padding: 9px 12px;
+  border: 1px solid #d7e7f8;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(#547490, #214d73);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lightbox__people-list {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid #b6c6d4;
+  border-radius: 8px;
+  background: #f3f8fd;
+  color: #173249;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 620px) {
