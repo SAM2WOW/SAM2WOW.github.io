@@ -125,6 +125,38 @@ body {
   background: #edf3fa;
 }
 
+.gallery-window__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid #9eb4c8;
+  border-radius: 4px;
+  color: #263e50;
+  background: linear-gradient(#fafdff, #ecf6fd 49%, #e3effa 50%, #eff7ff);
+  box-shadow: inset 0 0 0 1px #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  text-shadow: 0 1px #fff;
+}
+
+.gallery-window__intro-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  place-items: center;
+  border: 1px solid #3575a7;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(#85c9f3, #2a79b8 50%, #22669c 51%, #499ace);
+  box-shadow: inset 0 1px #ffffffb3, 0 1px 1px #1e466033;
+  font: 700 12px / 1 Georgia, serif;
+  text-shadow: 0 1px #20577d;
+}
+
 .device-gallery {
   position: relative;
   padding: 14px 14px 20px;
