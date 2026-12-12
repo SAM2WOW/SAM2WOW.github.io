@@ -62,7 +62,7 @@ html.vt-arrive .fx-bg {
 
 /* The photo used to be a fixed-attachment body background, which repaints on
    every scroll frame. It now lives on its own composited layer, and the WebGL
-   canvas (when available) draws the liquid/glass version on top of it. */
+   canvas (when available) draws the moving wallpaper on top of it. */
 body {
   background: #123a52 !important;
 }
@@ -152,10 +152,11 @@ body::before {
   pointer-events: none;
 }
 
-/* Glass --------------------------------------------------------------- */
-
+/* Clip refraction to the window so it inherits every transform and fade. */
 .aero-window {
   background: rgba(69, 128, 196, 0.26);
+  -webkit-backdrop-filter: blur(3px) saturate(1.5) brightness(1.2);
+  backdrop-filter: blur(3px) saturate(1.5) brightness(1.2);
 }
 
 .aero-window::before {
@@ -163,11 +164,6 @@ body::before {
     linear-gradient(transparent 20%, rgba(255, 255, 255, 0.55) 40%, transparent 41%),
     linear-gradient(to right, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.2)),
     rgba(69, 128, 196, 0.2);
-}
-
-.aero-window__titlebar {
-  -webkit-backdrop-filter: blur(3px) saturate(1.5);
-  backdrop-filter: blur(3px) saturate(1.5);
 }
 
 /* Moving specular glare that follows the pointer. */
@@ -236,14 +232,19 @@ body::before {
   rotate: -4deg;
 }
 
-/* Chromium can run an SVG displacement filter on the backdrop, which bends
-   whatever scrolls or flies underneath the glass in real time. */
-html.fx-liquid .profile-nav,
-html.fx-liquid .hero__bubble,
-html.fx-liquid .aero-window__titlebar,
-html.fx-liquid .lightbox__bar {
-  -webkit-backdrop-filter: url("#fx-liquid") blur(1.2px) saturate(1.6);
-  backdrop-filter: url("#fx-liquid") blur(1.2px) saturate(1.6);
+/* Reserve the more expensive turbulence filter for smaller desktop panes. */
+@media (hover: hover) and (pointer: fine) {
+  html.fx-liquid .profile-nav,
+  html.fx-liquid .hero__bubble,
+  html.fx-liquid .web-button-marquee,
+  html.fx-liquid .web-stamp-marquee,
+  html.fx-liquid .lightbox__bar {
+    backdrop-filter: url("#fx-liquid") blur(1.2px) saturate(1.6);
+  }
+}
+
+html.fx-liquid .aero-window {
+  backdrop-filter: url("#fx-window-glass") blur(2px) saturate(1.6) brightness(1.2);
 }
 
 /* Windows: reveal, tilt, float, drag ---------------------------------- */
@@ -287,18 +288,24 @@ html.arx-warm .fx-r:not(.is-in) {
     cursor: grab;
   }
 
-  .fx-float.is-in:not(.is-dragging):not(.is-settling) {
+  /* Pause the additive float in place while the pointer owns translation. */
+  .fx-float.is-in {
     animation: fx-float var(--fd, 7s) ease-in-out var(--fdel, 0s) infinite;
+    animation-composition: add;
+  }
+
+  .fx-float:is(.is-dragging, .is-settling) {
+    animation-play-state: paused;
   }
 }
 
 @keyframes fx-float {
   0%,
   100% {
-    translate: var(--dx, 0px) var(--dy, 0px);
+    transform: translateY(0);
   }
   50% {
-    translate: var(--dx, 0px) calc(var(--dy, 0px) - 6px);
+    transform: translateY(-6px);
   }
 }
 
@@ -653,6 +660,13 @@ html.intro-pending .profile-nav {
   pointer-events: none;
 }
 
+/* Leave the waving paw clear on the left. */
+.hero__say[data-gesture="wave"] {
+  right: auto;
+  left: 58%;
+  transform-origin: 0 100%;
+}
+
 .hero__say.is-on {
   opacity: 1;
   scale: 1;
@@ -660,7 +674,7 @@ html.intro-pending .profile-nav {
 }
 
 /* Vista glass: dark hairline outside, light hairline inside, soft blur, and
-   the two diagonal reflection streaks. The WebGL layer refracts behind it. */
+   the two diagonal reflection streaks. */
 .hero__bubble {
   position: absolute;
   inset: 0;

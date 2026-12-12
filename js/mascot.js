@@ -36,8 +36,6 @@ const setProgress = (value) => {
 /* ---------------------------------------------------------------------- */
 
 let introDone = !wantsIntro;
-const hadLiquid = wantsIntro && root.classList.contains("fx-liquid");
-if (hadLiquid) root.classList.remove("fx-liquid");
 let introSkipped = false;
 const introTitle = document.getElementById("intro-title");
 let titleMorphing = false;
@@ -72,11 +70,6 @@ const finishIntro = async (landAfter = 0) => {
     sessionStorage.setItem("arxIntro", "1");
   } catch {}
   root.classList.add("arx-flying");
-  if (hadLiquid) {
-    // the liquid backdrop comes back only once everything has landed and the page is idle
-    const on = () => root.classList.add("fx-liquid");
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(on, { timeout: 1500 }) : on()), landAfter + 2200);
-  }
   intro.classList.add("is-leaving");
   introTop.classList.add("is-leaving");
   root.classList.remove("intro-pending");
@@ -329,14 +322,17 @@ const start = async () => {
       own: ["armR"],
       run(t, clock) {
         const e = envelope(clock, this.time);
-        arm("R", -1.5 * e, 0.15 * e);
-        fore("R", -0.3 * e, (1.15 + Math.sin(t * 34) * 0.42) * e);
-        fingers("R", -0.5 * e);
-        hand("R", 0, 0, Math.sin(t * 34 + 0.6) * 0.3 * e);
-        add("Head", 0, 0, -0.2 * e);
+        const phase = t * Math.PI * 8;
+        // Keep the elbow out beside the face. Roll the palm forward, then
+        // wave about its local normal with the wrist trailing the forearm.
+        arm("R", -0.47 * e, 0.24 * e);
+        fore("R", 0.1 * e, (1.32 + Math.sin(phase) * 0.23) * e);
+        hand("R", Math.PI / 2 * e, Math.sin(phase - 0.5) * 0.34 * e);
+        fingers("R", 0.04 * e);
+        look.hold = e;
+        add("Head", -0.08 * e, 0.04 * e, -0.16 * e);
         add("Chest", 0, 0, -0.08 * e);
         body.roll += 0.05 * e;
-        face.Pleased = Math.max(face.Pleased, e);
         wag = 2.6;
       },
     },
@@ -523,10 +519,11 @@ const start = async () => {
   const LINES = { wave: "hi hi!", think: "hmm\u2026", present: "look, a website", tilt: "?", stretch: "*yawn*", hop: "boop!" };
   const sayEl = document.querySelector("[data-hero-say]");
   let sayTimer = 0;
-  const say = (text, hold) => {
+  const say = (name, hold) => {
     if (!sayEl) return;
     clearTimeout(sayTimer);
-    sayEl.textContent = text;
+    sayEl.dataset.gesture = name;
+    sayEl.textContent = LINES[name];
     sayEl.classList.remove("is-on");
     void sayEl.offsetWidth; // restart the pop
     sayEl.classList.add("is-on");
@@ -537,7 +534,7 @@ const start = async () => {
     gesture = GESTURES[name];
     gestureClock = 0;
     lastGesture = name;
-    if (idle && LINES[name]) say(LINES[name], Math.max(1.1, gesture.time - 0.35));
+    if (idle && LINES[name]) say(name, Math.max(1.1, gesture.time - 0.35));
   };
   ARX.act = act; // handy from the console: ARX.act("wave")
 

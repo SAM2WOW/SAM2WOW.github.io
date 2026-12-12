@@ -1,9 +1,8 @@
 /*
   Motion + glass layer shared by every page.
 
-  - WebGL background: the wallpaper rendered as slow liquid, with every glass
-    surface on the page (window frames, marquees, dock) passed in as a lens
-    that refracts it in real time.
+  - WebGL wallpaper with drift and ripples. Refraction belongs to each
+    glass element so the browser transforms and clips it with its frame.
   - Flying icons and glass bubbles, sparkle particles, pointer ripples.
   - Window behaviour: reveal on scroll, pointer tilt, titlebar dragging,
     working caption buttons.
@@ -21,7 +20,7 @@
   const isSmall = () => innerWidth < 760;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const VERSION = "20261208-11";
+  const VERSION = "20261212-2";
 
   const pointer = { x: innerWidth / 2, y: innerHeight / 2, sx: 0.5, sy: 0.5, seen: false };
   let scrollY = window.scrollY;
@@ -121,10 +120,9 @@
   };
 
   /* ------------------------------------------------------------------ */
-  /* WebGL liquid-glass background                                        */
+  /* WebGL liquid wallpaper                                             */
   /* ------------------------------------------------------------------ */
 
-  const MAX_RECTS = 10;
   const MAX_RIPPLES = 6;
   const ripples = [];
   let rippleIndex = 0;
@@ -147,15 +145,7 @@ uniform float uTime;
 uniform vec2 uPar;
 uniform float uLevel;
 uniform float uDpr;
-uniform vec4 uRect[${MAX_RECTS}];
-uniform float uRad[${MAX_RECTS}];
-uniform int uCount;
 uniform vec3 uRip[${MAX_RIPPLES}];
-
-float sdR(vec2 p, vec2 b, float r) {
-  vec2 q = abs(p) - b + r;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
@@ -182,49 +172,9 @@ void main() {
     glint += w * 0.14;
   }
 
-  // glass panes: bevel refraction towards each pane's edge
-  float glass = 0.0;
-  float rim = 0.0;
-  float shade = 0.0;
-  vec2 refr = vec2(0.0);
-  for (int i = 0; i < ${MAX_RECTS}; i++) {
-    if (i >= uCount) break;
-    vec4 R = uRect[i];
-    vec2 h = R.zw * 0.5;
-    vec2 q = p - (R.xy + h);
-    float d = sdR(q, h, uRad[i]);
-    if (d < 0.0) {
-      float bez = min(26.0 * uDpr, min(h.x, h.y));
-      float e = smoothstep(-bez, 0.0, d);
-      vec2 n = vec2(sdR(q + vec2(1.0, 0.0), h, uRad[i]) - d, sdR(q + vec2(0.0, 1.0), h, uRad[i]) - d);
-      refr -= n * e * e * bez * 1.5;
-      glass = 1.0;
-      rim = max(rim, smoothstep(-3.0 * uDpr, -0.5 * uDpr, d));
-    } else {
-      shade = max(shade, smoothstep(30.0 * uDpr, 0.0, d) * 0.3);
-    }
-  }
-
-  vec2 wob = glass * vec2(sin(p.y / (14.0 * uDpr) + t * 1.6), cos(p.x / (17.0 * uDpr) - t * 1.3)) * 2.4 * uDpr;
-  vec2 texel = 1.0 / (uImg * cover);
-  vec2 uv = (p + off + refr + wob - 0.5 * uRes) * texel + 0.5 + uPar;
-  vec3 c;
-  if (glass > 0.5) {
-    vec2 ca = (refr * 0.05 + vec2(2.0 * uDpr, 0.0)) * texel;
-    vec3 s = vec3(texture2D(uTex, uv + ca).r, texture2D(uTex, uv).g, texture2D(uTex, uv - ca).b);
-    vec2 b = texel * 6.0 * uDpr;
-    vec3 bl = (texture2D(uTex, uv + b).rgb + texture2D(uTex, uv - b).rgb
-      + texture2D(uTex, uv + vec2(b.x, -b.y)).rgb + texture2D(uTex, uv + vec2(-b.x, b.y)).rgb) * 0.25;
-    c = mix(s, bl, 0.5);
-    c = mix(c, vec3(0.62, 0.84, 1.0), 0.14) * 1.14;
-    float streak = sin((p.x + p.y * 0.6) / (150.0 * uDpr) - t * 0.9) * 0.5 + 0.5;
-    c += pow(streak, 8.0) * 0.12;
-    c += rim * 0.3;
-  } else {
-    c = texture2D(uTex, uv).rgb;
-    c = mix(c, vec3(0.02, 0.1, 0.17), mix(0.16, 0.36, p.y / uRes.y));
-    c *= 1.0 - shade;
-  }
+  vec2 uv = (p + off - 0.5 * uRes) / (uImg * cover) + 0.5 + uPar;
+  vec3 c = texture2D(uTex, uv).rgb;
+  c = mix(c, vec3(0.02, 0.1, 0.17), mix(0.16, 0.36, p.y / uRes.y));
   c += glint;
   c *= 1.0 + uLevel * 0.14;
   gl_FragColor = vec4(c, 1.0);
@@ -232,8 +182,6 @@ void main() {
 
   const VERT = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 
-  const glassEls = [];
-  const visibleGlass = new Set();
   let glState = null;
 
   const initGL = () => {
@@ -272,7 +220,7 @@ void main() {
     gl.vertexAttribPointer(attrib, 2, gl.FLOAT, false, 0, 0);
 
     const u = {};
-    ["uRes", "uImg", "uTime", "uPar", "uLevel", "uDpr", "uRect", "uRad", "uCount", "uRip"].forEach((name) => {
+    ["uRes", "uImg", "uTime", "uPar", "uLevel", "uDpr", "uRip"].forEach((name) => {
       u[name] = gl.getUniformLocation(program, name);
     });
 
@@ -283,8 +231,6 @@ void main() {
       scale: 1,
       ready: false,
       slow: 0,
-      rects: new Float32Array(MAX_RECTS * 4),
-      rads: new Float32Array(MAX_RECTS),
       rips: new Float32Array(MAX_RIPPLES * 3),
       ratio: 1,
     };
@@ -343,21 +289,6 @@ void main() {
     }
 
     const ratio = state.ratio;
-    let count = 0;
-    for (const item of visibleGlass) {
-      if (count >= MAX_RECTS) break;
-      if (item.el.classList.contains("fx-r") && !item.el.classList.contains("is-in")) continue;
-      if (item.bubble && (root.classList.contains("intro-pending") || root.classList.contains("arx-flying"))) continue;
-      const rect = item.el.getBoundingClientRect();
-      if (rect.bottom < -40 || rect.top > innerHeight + 40 || rect.width < 4) continue;
-      state.rects[count * 4] = rect.left * ratio;
-      state.rects[count * 4 + 1] = rect.top * ratio;
-      state.rects[count * 4 + 2] = rect.width * ratio;
-      state.rects[count * 4 + 3] = rect.height * ratio;
-      state.rads[count] = (item.round ? Math.min(rect.width, rect.height) / 2 : item.radius) * ratio;
-      count += 1;
-    }
-
     for (let i = 0; i < MAX_RIPPLES; i += 1) {
       const r = ripples[i];
       state.rips[i * 3] = r ? r.x * ratio : 0;
@@ -371,44 +302,46 @@ void main() {
     gl.uniform2f(u.uPar, (pointer.sx - 0.5) * -0.022, (scrollY / maxScroll - 0.5) * 0.05 + (pointer.sy - 0.5) * -0.012);
     gl.uniform1f(u.uLevel, ARX.level);
     gl.uniform1f(u.uDpr, ratio);
-    gl.uniform4fv(u.uRect, state.rects);
-    gl.uniform1fv(u.uRad, state.rads);
-    gl.uniform1i(u.uCount, count);
     gl.uniform3fv(u.uRip, state.rips);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  const registerGlass = () => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const item = entry.target.__glass;
-          if (entry.isIntersecting) visibleGlass.add(item);
-          else visibleGlass.delete(item);
-        });
-      },
-      { rootMargin: "60px" }
-    );
-    document
-      .querySelectorAll(".aero-window, .profile-nav, .web-button-marquee, .web-stamp-marquee, .hero__bubble")
-      .forEach((el) => {
-        const radius = getComputedStyle(el).borderTopLeftRadius;
-        const item = { el, radius: parseFloat(radius) || 0, round: radius.endsWith("%"), bubble: el.classList.contains("hero__bubble") };
-        el.__glass = item;
-        glassEls.push(item);
-        observer.observe(el);
-      });
+  // Red and green encode how far to sample inward from each edge. The same
+  // small map stretches with the window, independent of its screen position.
+  const windowLens = () => {
+    const map = document.createElement("canvas");
+    map.width = map.height = 128;
+    const ctx = map.getContext("2d");
+    const pixels = ctx.createImageData(map.width, map.height);
+    const inset = (position) => {
+      const distance = Math.min(position, map.width - 1 - position);
+      const strength = Math.max(0, 1 - distance / 9) ** 2;
+      return (position < map.width / 2 ? 1 : -1) * strength * 120;
+    };
+    for (let y = 0; y < map.height; y += 1) {
+      for (let x = 0; x < map.width; x += 1) {
+        const i = (y * map.width + x) * 4;
+        pixels.data[i] = 128 + inset(x) + 9 * Math.sin(y * 0.32);
+        pixels.data[i + 1] = 128 + inset(y) + 9 * Math.cos(x * 0.28);
+        pixels.data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return map.toDataURL();
   };
 
   /* Chromium only: SVG displacement on the backdrop bends DOM content too. */
   const initLiquidBackdrop = () => {
     const chromium = !!window.chrome || (navigator.userAgentData && navigator.userAgentData.brands.some((b) => b.brand === "Chromium"));
-    if (!chromium || !fine) return;
+    if (!chromium || !CSS.supports("backdrop-filter", 'url("#fx-window-glass")')) return;
     const holder = document.createElement("div");
     holder.innerHTML =
       '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fx-liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
       '<feTurbulence type="fractalNoise" baseFrequency="0.011 0.024" numOctaves="2" seed="7" result="n"/>' +
-      '<feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
+      '<feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter>' +
+      '<filter id="fx-window-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+      `<feImage href="${windowLens()}" width="100%" height="100%" preserveAspectRatio="none" result="lens"/>` +
+      '<feDisplacementMap in="SourceGraphic" in2="lens" scale="64" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
     document.body.append(holder.firstChild);
     root.classList.add("fx-liquid");
   };
@@ -915,7 +848,6 @@ void main() {
     sizeSparks();
     initGL();
     if (glState) glState.t0 = performance.now() / 1000;
-    registerGlass();
     initLiquidBackdrop();
     initFlyers();
     initWindows();
