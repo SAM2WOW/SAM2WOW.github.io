@@ -171,6 +171,11 @@ const start = async () => {
   const skinned = [];
   model.traverse((node) => {
     if (!node.isMesh) return;
+    // Skip the shirt before creating the separate outline meshes.
+    if (node.name === "FlexxShirt") {
+      node.visible = false;
+      return;
+    }
     const source = node.material;
     const options = {
       map: source.map,

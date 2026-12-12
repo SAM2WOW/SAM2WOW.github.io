@@ -20,7 +20,7 @@
   const isSmall = () => innerWidth < 760;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const VERSION = "20261212-2";
+  const VERSION = "20261212-3";
 
   const pointer = { x: innerWidth / 2, y: innerHeight / 2, sx: 0.5, sy: 0.5, seen: false };
   let scrollY = window.scrollY;
