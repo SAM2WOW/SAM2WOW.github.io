@@ -889,23 +889,31 @@ html.intro-pending .intro-top,
   -webkit-user-select: none;
 }
 
-/* the page "unfolds": an iris opens from the spot ARX booped */
-@property --iris {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
+/* Paint the loader first. Prepare the page layers during the download. */
+html.intro-pending:not(.arx-warm) .profile-stage,
+html.intro-pending .fx-fly-layer {
+  visibility: hidden;
 }
 
+/* The clip path in mascot.js opens the iris. Fade out as a fallback. */
 .intro.is-leaving {
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), transparent var(--iris), #000 calc(var(--iris) + 26px));
-  mask-image: radial-gradient(circle at var(--bx, 50%) var(--by, 50%), transparent var(--iris), #000 calc(var(--iris) + 26px));
-  animation: fx-iris 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards, fx-burst 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation: fx-iris 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
 
 @keyframes fx-iris {
-  92% { opacity: 1; }
-  to { --iris: 150vmax; opacity: 0; }
+  75% { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.intro__aurora {
+  position: absolute;
+  inset: 0;
+}
+
+.intro.is-leaving .intro__aurora {
+  transform-origin: var(--bx, 50%) var(--by, 50%);
+  animation: fx-burst 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
 
 .intro__aurora i {
@@ -1146,18 +1154,17 @@ html.arx-title .hero__title {
   100% { opacity: 0; }
 }
 
-/* bright rim riding the edge of the iris as the page opens */
+/* Scale a single glowing ring instead of repainting a full-screen gradient. */
 .intro__rim {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle at var(--bx, 50%) var(--by, 50%),
-    transparent calc(var(--iris) - 2px),
-    rgba(255, 255, 255, 0.95) var(--iris),
-    rgba(150, 235, 255, 0.55) calc(var(--iris) + 8px),
-    rgba(190, 255, 150, 0.3) calc(var(--iris) + 18px),
-    transparent calc(var(--iris) + 30px)
-  );
+  top: var(--by, 50%);
+  left: var(--bx, 50%);
+  width: 100vmax;
+  height: 100vmax;
+  translate: -50% -50%;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  box-shadow: 0 0 8px 4px rgba(150, 235, 255, 0.7), 0 0 18px 9px rgba(190, 255, 150, 0.4);
   opacity: 0;
 }
 
@@ -1166,9 +1173,9 @@ html.arx-title .hero__title {
 }
 
 @keyframes fx-rim {
-  from { opacity: 1; }
+  from { scale: 0; opacity: 1; }
   80% { opacity: 1; }
-  to { --iris: 150vmax; opacity: 0; }
+  to { scale: 3; opacity: 0; }
 }
 
 .intro__boop {
@@ -1232,6 +1239,13 @@ html.arx-title .hero__title {
 /* Small screens --------------------------------------------------------- */
 
 @media (max-width: 900px) {
+  /* The drifting aurora must not resize the mobile viewport when the
+     intro unlocks scrolling. Leave the gutters available for shadows. */
+  .profile-stage {
+    overflow-x: clip;
+    overflow-clip-margin: 14px;
+  }
+
   .hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;

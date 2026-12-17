@@ -1,7 +1,7 @@
 /*
   3D ARX: the opening intro and the mascot that lives in the hero afterwards.
 
-  Loaded on demand by js/fx.js (three.js + the model are ~2.4 MB together, so
+  Loaded on demand by js/fx.js (three.js + the model are ~2 MB together, so
   nothing else on the page waits for them). The model comes from the
   ArxMotionVideo Blender project (assets/3d/arx.glb); all of its motion here is
   procedural: poses are driven through springs so it behaves like a desk pet.
@@ -10,24 +10,31 @@ import * as THREE from "three";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 
 const MODEL_URL = "/assets/3d/arx.glb";
-const MODEL_BYTES = 1680000; // fallback when Content-Length is missing
+const MODEL_BYTES = 1255720; // fallback when Content-Length is missing
 
 const root = document.documentElement;
 const ARX = (window.ARX = window.ARX || {});
 const stage = document.querySelector("[data-hero-stage]");
 const intro = document.getElementById("intro");
 const introTop = document.getElementById("intro-top");
+const labelEl = document.querySelector("[data-intro-label]");
 const pctEl = document.querySelector("[data-intro-pct]");
 const barEl = document.querySelector("[data-intro-bar]");
 const heroStatus = document.querySelector("[data-hero-status]");
 const poke = document.querySelector("[data-hero-poke]");
 const wantsIntro = root.classList.contains("intro-pending");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const nextFrame = () => new Promise(requestAnimationFrame);
 
-const setProgress = (value) => {
+const setProgress = (value, label) => {
   const pct = Math.round(value * 100);
+  if (label && labelEl) labelEl.textContent = label;
+  if (pctEl?.textContent === String(pct)) return;
   if (pctEl) pctEl.textContent = String(pct);
-  if (barEl) barEl.style.setProperty("--progress", `${pct}%`);
+  if (barEl) {
+    barEl.style.setProperty("--progress", `${pct}%`);
+    barEl.parentElement.setAttribute("aria-valuenow", String(pct));
+  }
   if (heroStatus && !wantsIntro) heroStatus.textContent = `loading 3d ${pct}%`;
 };
 
@@ -61,6 +68,17 @@ const morphTitle = () => {
 };
 let moveCanvasToHero = () => {};
 
+// An even-odd clip cuts a circular hole out of the intro. The two arcs
+// expand in sync with the glowing ring, without rasterizing a gradient mask.
+const openIris = ({ x, y } = { x: innerWidth / 2, y: innerHeight / 2 }) => {
+  const bounds = `M0 0 H${innerWidth} V${innerHeight} H0 Z`;
+  const clip = (r) => `path(evenodd, "${bounds} M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z")`;
+  intro.animate(
+    [{ clipPath: clip(0.1) }, { clipPath: clip(1.5 * Math.max(innerWidth, innerHeight)) }],
+    { duration: 800, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "forwards" }
+  );
+};
+
 // The intro layer irises open from the middle and the page unfolds under it.
 // `landAfter` leaves ARX hovering over the page for a beat before it docks.
 const finishIntro = async (landAfter = 0) => {
@@ -72,6 +90,7 @@ const finishIntro = async (landAfter = 0) => {
   root.classList.add("arx-flying");
   intro.classList.add("is-leaving");
   introTop.classList.add("is-leaving");
+  openIris(ARX.boop);
   root.classList.remove("intro-pending");
   window.scrollTo(0, 0);
   dispatchEvent(new Event("arx:enter"));
@@ -86,18 +105,10 @@ const finishIntro = async (landAfter = 0) => {
 };
 
 if (wantsIntro) {
-  const skip = () => {
+  ARX.skipIntro = () => {
     introSkipped = true;
     finishIntro();
   };
-  document.querySelector("[data-intro-skip]")?.addEventListener("click", skip);
-  addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !introDone) skip();
-  });
-  // never trap a visitor behind the loader on a slow connection
-  setTimeout(() => {
-    if (intro.dataset.phase === "load") skip();
-  }, 9000);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -136,7 +147,11 @@ const start = async () => {
   setProgress(0.08); // three.js itself has arrived
   const buffer = await loadModelBytes();
   const gltf = await new GLTFLoader().parseAsync(buffer, "/assets/3d/");
-  setProgress(0.86);
+  setProgress(0.86, "Preparing shaders…");
+  if (!introDone) {
+    await nextFrame();
+    await nextFrame();
+  }
 
   /* -------------------------------------------------------------------- */
   /* Scene                                                                 */
@@ -163,6 +178,9 @@ const start = async () => {
 
   const turntable = new THREE.Group();
   const model = gltf.scene;
+  // compileAsync traverses invisible meshes too. Omit the unused shirt's
+  // material, texture and shader program from preparation altogether.
+  model.getObjectByName("FlexxShirt")?.removeFromParent();
   turntable.add(model);
   scene.add(turntable);
   model.updateMatrixWorld(true);
@@ -171,11 +189,6 @@ const start = async () => {
   const skinned = [];
   model.traverse((node) => {
     if (!node.isMesh) return;
-    // Skip the shirt before creating the separate outline meshes.
-    if (node.name === "FlexxShirt") {
-      node.visible = false;
-      return;
-    }
     const source = node.material;
     const options = {
       map: source.map,
@@ -578,10 +591,11 @@ const start = async () => {
     const w = canvas.clientWidth || canvas.parentElement?.clientWidth || innerWidth;
     const h = canvas.clientHeight || canvas.parentElement?.clientHeight || innerHeight;
     if (!w || !h) return;
+    // Limit the full-screen multisampled buffer on large and high-DPI displays.
+    const ratio = canvas.classList.contains("is-intro") ? ARX.effectRatio(w, h, 1.5) : Math.min(devicePixelRatio || 1, 2);
+    if (size.w === w && size.h === h && renderer.getPixelRatio() === ratio) return;
     size = { w, h };
-    // full-screen during the intro, so a lower cap there keeps it smooth
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, canvas.classList.contains("is-intro") ? 1.5 : 2));
-    renderer.setSize(w, h, false);
+    renderer.setDrawingBufferSize(w, h, ratio);
     camera.aspect = w / h;
     aimShot(shotName, true);
   };
@@ -807,6 +821,16 @@ const start = async () => {
     }
   };
 
+  const render = () => {
+    camera.position.copy(rig.pos);
+    camera.lookAt(rig.look);
+    camera.clearViewOffset();
+    if (Math.abs(rig.shift) > 0.001) {
+      camera.setViewOffset(size.w, size.h, rig.shift * size.w, 0, size.w, size.h);
+    }
+    renderer.render(scene, camera);
+  };
+
   const tick = () => {
     if (!running) return;
     if (document.hidden || (!visible && introDone)) {
@@ -825,17 +849,12 @@ const start = async () => {
     rig.pos.lerp(goal.pos, ease);
     rig.look.lerp(goal.look, ease);
     rig.shift += (goal.shift - rig.shift) * ease;
-    camera.position.copy(rig.pos);
-    camera.lookAt(rig.look);
-    camera.clearViewOffset();
-    if (Math.abs(rig.shift) > 0.001) {
-      camera.setViewOffset(size.w, size.h, rig.shift * size.w, 0, size.w, size.h);
-    }
-    camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
+    render();
   };
   const run = () => {
-    if (running) return;
+    // Visibility observers can fire during compilation. Only the intro
+    // timeline or the docked mascot may start the simulation clock.
+    if (running || (!flight && !idle)) return;
     running = true;
     clock.getDelta();
     requestAnimationFrame(tick);
@@ -862,14 +881,14 @@ const start = async () => {
     if (heroStatus) heroStatus.textContent = "online";
     idle = true;
     lastGesture = "";
+    gesture = null;
     if (animate && wasOnScreen) {
       // rise from below the window's top edge with a little overshoot
       const RISE_UP = 0.8;
       let rise = 0;
-      gesture = null;
       turntable.position.set(0, -1.3, 0);
       turntable.rotation.set(0, 0, 0);
-      renderer.render(scene, camera); // so the moved canvas never shows a stale frame
+      render(); // so the moved canvas never shows a stale frame
       canvas.classList.add("is-ready");
       flight = (dt) => {
         rise += dt;
@@ -894,35 +913,25 @@ const start = async () => {
   /* Intro timeline                                                        */
   /* -------------------------------------------------------------------- */
 
-  // Everything that could hitch on first use is done here, while the loading
-  // dialog is still up: textures go to the GPU, shaders compile, one frame is
-  // drawn, and the wallpaper and fonts the page needs are decoded.
-  const settle = (promise, ms) => Promise.race([promise, wait(ms)]);
-  const decoded = (url) => {
-    const image = new Image();
-    image.src = url;
-    return image.decode().catch(() => {});
-  };
+  // Draw a real, in-frame pose at the final resolution while the canvas is
+  // transparent. Compilation alone misses first-use work in the GPU driver.
   const warm = async () => {
+    const compiled = renderer.compileAsync(scene, camera);
     model.traverse((node) => {
       if (node.material?.map) renderer.initTexture(node.material.map);
     });
-    try {
-      await renderer.compileAsync(scene, camera);
-    } catch {}
-    renderer.render(scene, camera);
+    renderer.initTexture(ramp);
+    await compiled;
     setProgress(0.94);
-    await settle(
-      Promise.all([
-        document.fonts?.ready,
-        decoded("/assets/arx-y2k-background.jpg"),
-        new Promise((resolve) => (document.readyState === "complete" ? resolve() : addEventListener("load", resolve, { once: true }))),
-      ]),
-      2500
-    );
-    // let the main thread go idle once before anything starts moving
-    await settle(new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))), 200);
-    setProgress(1);
+    render();
+    await ARX.waitForGPU(renderer.getContext());
+    if (introDone) return;
+    await ARX.wallpaperReady;
+    setProgress(0.98, "Finishing…");
+    await Promise.race([document.fonts?.ready, wait(2500)]);
+    await nextFrame();
+    await nextFrame();
+    setProgress(1, "Ready");
   };
 
   if (introDone) {
@@ -935,7 +944,6 @@ const start = async () => {
     return;
   }
 
-  moveCanvasToHero = () => dock(true);
   canvas.classList.add("is-intro");
   document.body.append(canvas);
   resize();
@@ -945,12 +953,13 @@ const start = async () => {
   GESTURES.peek.run(0, 0);
   for (const joint of rig3.values()) joint.value = [...joint.target];
 
-  turntable.position.set(0, -1.7, 0); // under the screen, where the entrance starts
-  root.classList.add("arx-warm");
+  step(0, 0);
   await warm();
-  if (introDone) return; // skipped while preparing
-  await wait(260); // let "100%" be seen
-  if (introDone) return;
+  if (!introDone) await wait(260); // let "100%" be seen
+  if (introDone) return dock(false); // skipped while preparing
+  moveCanvasToHero = () => dock(true);
+  turntable.position.set(0, -1.7, 0);
+  render();
   canvas.classList.add("is-ready");
 
   // pop up from under the screen -> look around -> stand up -> cock the

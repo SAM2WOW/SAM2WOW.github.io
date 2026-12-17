@@ -61,6 +61,9 @@
     />
     <link rel="icon" type="image/jpeg" href="/assets/arx-profile.jpg" />
     <link rel="apple-touch-icon" href="/assets/arx-profile.jpg" />
+    <script type="importmap">
+      { "imports": { "three": "/js/vendor/three.module.min.js" } }
+    </script>
     <script>
       (function () {
         var root = document.documentElement;
@@ -74,7 +77,13 @@
           var fresh = !sessionStorage.getItem("arxIntro") || (nav && nav.type === "reload");
           if (gl && (forced || (!calm && fresh))) {
             root.classList.add("intro-pending");
-            // start the model download now, in parallel with three.js
+            // Fetch the module graph alongside the model, before WebGL setup.
+            ["three.module.min.js", "GLTFLoader.js", "BufferGeometryUtils.js"].forEach(function (file) {
+              var link = document.createElement("link");
+              link.rel = "modulepreload";
+              link.href = "/js/vendor/" + file;
+              document.head.appendChild(link);
+            });
             window.__arxGlb = fetch("/assets/3d/arx.glb");
           }
         } catch (error) {}
@@ -84,11 +93,8 @@
     <link rel="stylesheet" href="/css/base.css?v=20261208-11" />
     <link rel="stylesheet" href="/css/aero-components.css?v=20261208-11" />
     <link rel="stylesheet" href="/css/demo.css?v=20261208-11" />
-    <link rel="stylesheet" href="/css/fx.css?v=20261212-4" />
-    <script type="importmap">
-      { "imports": { "three": "/js/vendor/three.module.min.js" } }
-    </script>
-    <script src="/js/fx.js?v=20261212-3" defer></script>
+    <link rel="stylesheet" href="/css/fx.css?v=20261216-1" />
+    <script src="/js/fx.js?v=20261216-1" defer></script>
     <script src="/js/button-marquee.js?v=20261208-11" defer></script>
     <script src="/js/media-player.js?v=20261208-11" defer></script>
     <script>
@@ -110,7 +116,7 @@
             </div>
           </div>
           <div class="aero-window__body intro__dialog-body">
-            <p>Loading&hellip; <span data-intro-pct>0</span>%</p>
+            <p><span data-intro-label>Loading&hellip;</span> <span data-intro-pct>0</span>%</p>
             <div class="aero-progress" role="progressbar" aria-label="Loading">
               <div class="aero-progress__fill" data-intro-bar style="--progress: 0%"></div>
             </div>

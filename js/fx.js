@@ -20,7 +20,31 @@
   const isSmall = () => innerWidth < 760;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const VERSION = "20261212-3";
+  const VERSION = "20261216-1";
+  const nextFrame = () => new Promise(requestAnimationFrame);
+
+  // A DPR cap alone still allocates three 8 MP canvases on a 4K monitor.
+  // Keep CSS dimensions and pointer coordinates independent of buffer size.
+  ARX.effectRatio = (w, h, maxDpr, maxPixels = 2560000) =>
+    Math.min(devicePixelRatio || 1, maxDpr, Math.sqrt(maxPixels / (w * h)));
+
+  // A submitted draw can still be compiling in the driver. Poll its fence
+  // without blocking the loading dialog or reading pixels back to the CPU.
+  ARX.waitForGPU = async (gl) => {
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) throw new Error("Could not track GPU preparation");
+    gl.flush();
+    try {
+      let status;
+      do {
+        await nextFrame();
+        status = gl.clientWaitSync(fence, 0, 0);
+      } while (status === gl.TIMEOUT_EXPIRED);
+      if (status === gl.WAIT_FAILED) throw new Error("GPU preparation failed");
+    } finally {
+      gl.deleteSync(fence);
+    }
+  };
 
   const pointer = { x: innerWidth / 2, y: innerHeight / 2, sx: 0.5, sy: 0.5, seen: false };
   let scrollY = window.scrollY;
@@ -40,9 +64,10 @@
   let sparksDirty = false;
 
   const sizeSparks = () => {
-    sparkDpr = Math.min(devicePixelRatio || 1, 2);
+    const height = Math.max(innerHeight, sparkCanvas.clientHeight);
+    sparkDpr = ARX.effectRatio(innerWidth, height, 2);
     sparkCanvas.width = Math.round(innerWidth * sparkDpr);
-    sparkCanvas.height = Math.round(Math.max(innerHeight, sparkCanvas.clientHeight || 0) * sparkDpr);
+    sparkCanvas.height = Math.round(height * sparkDpr);
   };
 
   const burst = (x, y, count = 14, power = 1) => {
@@ -184,32 +209,45 @@ void main() {
 
   let glState = null;
 
-  const initGL = () => {
+  const initGL = async () => {
+    // Paint the dialog first, then prepare the page behind it while the
+    // model is still downloading.
+    const opening = root.classList.contains("intro-pending");
+    if (opening) {
+      await nextFrame();
+      await nextFrame();
+      if (root.classList.contains("intro-pending")) root.classList.add("arx-warm");
+    }
     const canvas = document.createElement("canvas");
     canvas.className = "fx-bg";
     canvas.setAttribute("aria-hidden", "true");
-    const gl = canvas.getContext("webgl", {
+    const options = {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
       powerPreference: "low-power",
-    });
+    };
+    const gl = (opening && canvas.getContext("webgl2", options)) || canvas.getContext("webgl", options);
     if (!gl) return;
 
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
     const compile = (type, source) => {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
-      return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+      return shader;
     };
     const vs = compile(gl.VERTEX_SHADER, VERT);
     const fs = compile(gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return;
     const program = gl.createProgram();
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
+    // Checking individual shader statuses before linking forces a sync wait.
+    while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+      await nextFrame();
+    }
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
     gl.useProgram(program);
 
@@ -231,12 +269,13 @@ void main() {
       scale: 1,
       ready: false,
       slow: 0,
+      t0: performance.now() / 1000,
       rips: new Float32Array(MAX_RIPPLES * 3),
       ratio: 1,
     };
 
     state.resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5) * state.scale;
+      const dpr = ARX.effectRatio(canvas.clientWidth, canvas.clientHeight, 1.5, 2560 * 1440) * state.scale;
       const width = Math.max(2, Math.round(canvas.clientWidth * dpr));
       const height = Math.max(2, Math.round(canvas.clientHeight * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -250,19 +289,15 @@ void main() {
     const image = new Image();
     image.decoding = "async";
     image.src = "/assets/arx-y2k-background.jpg";
-    image.onload = () => {
-      const texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.uniform2f(u.uImg, image.naturalWidth, image.naturalHeight);
-      state.resize();
-      state.ready = true;
-      requestAnimationFrame(() => canvas.classList.add("is-on"));
-    };
+    await image.decode();
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform2f(u.uImg, image.naturalWidth, image.naturalHeight);
 
     canvas.addEventListener("webglcontextlost", (event) => {
       event.preventDefault();
@@ -272,6 +307,12 @@ void main() {
 
     document.body.prepend(canvas);
     glState = state;
+    state.resize();
+    state.ready = true;
+    // Warm one frame, then leave the GPU to the intro until enter().
+    drawGL(performance.now() / 1000, 0);
+    if (opening && gl.fenceSync) await ARX.waitForGPU(gl);
+    if (state.ready) canvas.classList.add("is-on");
   };
 
   const drawGL = (time, dt) => {
@@ -311,7 +352,7 @@ void main() {
   const windowLens = () => {
     const map = document.createElement("canvas");
     map.width = map.height = 128;
-    const ctx = map.getContext("2d");
+    const ctx = map.getContext("2d", { willReadFrequently: true });
     const pixels = ctx.createImageData(map.width, map.height);
     const inset = (position) => {
       const distance = Math.min(position, map.width - 1 - position);
@@ -530,7 +571,7 @@ void main() {
   };
 
   const initReveal = () => {
-    const targets = [...document.querySelectorAll(REVEAL_SELECTOR)];
+    const targets = [...document.querySelector("main").querySelectorAll(REVEAL_SELECTOR)];
     targets.forEach((el) => el.classList.add("fx-r"));
     let batch = [];
     let queued = false;
@@ -725,7 +766,7 @@ void main() {
     addEventListener(
       "pointermove",
       (event) => {
-        if (fine && pointer.seen && !reduce) {
+        if (running && fine && pointer.seen && !reduce) {
           trail += Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y);
           if (trail > 46) {
             trail = 0;
@@ -754,6 +795,7 @@ void main() {
     addEventListener(
       "pointerdown",
       (event) => {
+        if (!running) return;
         pointer.x = event.clientX;
         pointer.y = event.clientY;
         ripple(event.clientX, event.clientY);
@@ -807,7 +849,6 @@ void main() {
 
   let last = performance.now();
   let running = false;
-  let skip = 0;
   const frame = (now) => {
     if (document.hidden) {
       running = false;
@@ -820,15 +861,12 @@ void main() {
     pointer.sy += (pointer.y / innerHeight - pointer.sy) * Math.min(1, dt * 4);
     updateFlyers(time, dt);
     scrollKick *= Math.max(0, 1 - dt * 9);
-    // While the intro covers the page the wallpaper shader only ticks over
-    // (every 4th frame) so the 3D intro gets the GPU; it is warm when revealed.
-    skip = (skip + 1) % 4;
-    if (!root.classList.contains("intro-pending") || skip === 0) drawGL(time, dt * (root.classList.contains("intro-pending") ? 4 : 1));
+    drawGL(time, dt);
     drawSparks(dt);
     requestAnimationFrame(frame);
   };
   const start = () => {
-    if (running) return;
+    if (running || root.classList.contains("intro-pending")) return;
     running = true;
     last = performance.now();
     requestAnimationFrame(frame);
@@ -841,19 +879,18 @@ void main() {
     if (enter.done) return;
     enter.done = true;
     initReveal();
+    start();
   };
 
   const boot = () => {
     document.body.append(sparkCanvas);
     sizeSparks();
-    initGL();
-    if (glState) glState.t0 = performance.now() / 1000;
+    ARX.wallpaperReady = initGL().catch((error) => console.warn("[arx] Using static wallpaper:", error));
     initLiquidBackdrop();
     initFlyers();
     initWindows();
     initInput();
     initPrefetch();
-    start();
 
     const replay = document.querySelector("[data-replay-intro]");
     if (replay && window.WebGLRenderingContext) {
@@ -867,10 +904,25 @@ void main() {
       });
     }
 
-    // Windows fly in once the intro (if there is one) hands over.
+    // Skip must also work while the mascot module is still downloading.
+    const skipIntro = () => {
+      if (!root.classList.contains("intro-pending")) return;
+      if (ARX.skipIntro) return ARX.skipIntro();
+      root.classList.remove("intro-pending", "arx-warm");
+      try {
+        sessionStorage.setItem("arxIntro", "1");
+      } catch {}
+      enter();
+    };
     if (root.classList.contains("intro-pending")) {
       addEventListener("arx:enter", enter, { once: true });
-      setTimeout(enter, 12000);
+      document.querySelector("[data-intro-skip]")?.addEventListener("click", skipIntro);
+      addEventListener("keydown", (event) => {
+        if (event.key === "Escape") skipIntro();
+      });
+      setTimeout(() => {
+        if (document.getElementById("intro")?.dataset.phase === "load") skipIntro();
+      }, 12000);
     } else {
       enter();
     }
@@ -878,7 +930,7 @@ void main() {
     // The 3D mascot is heavy (three.js + model), so it loads on its own:
     // immediately when the intro needs it, otherwise once the page is idle.
     if (document.querySelector("[data-hero-stage]")) {
-      const load = () => import(`/js/mascot.js?v=${VERSION}`).catch(() => dispatchEvent(new Event("arx:mascot-failed")));
+      const load = () => import(`/js/mascot.js?v=${VERSION}`).catch(skipIntro);
       if (root.classList.contains("intro-pending")) load();
       else if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1500 });
       else setTimeout(load, 600);
