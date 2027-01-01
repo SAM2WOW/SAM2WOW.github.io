@@ -643,4 +643,4 @@ document.querySelectorAll("[data-door]").forEach((node) => doors.observe(node));
 hint();
 liveTiles();
 
-import("/js/mascot.js?v=20270101-10").catch((error) => console.warn("[arx] 3D mascot unavailable:", error));
+import("/js/mascot.js?v=20270101-12").catch((error) => console.warn("[arx] 3D mascot unavailable:", error));

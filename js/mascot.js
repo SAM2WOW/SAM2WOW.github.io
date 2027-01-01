@@ -23,6 +23,7 @@ const barEl = document.querySelector("[data-intro-bar]");
 const heroStatus = document.querySelector("[data-hero-status]");
 const poke = document.querySelector("[data-hero-poke]");
 const listening = stage?.dataset.mascot === "music"; // the Music page: headphones on, dancing
+const posting = stage?.dataset.mascot === "chat"; // the Chat page: a 90s GIF of itself, typing replies
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const wantsIntro = root.classList.contains("intro-pending");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -159,13 +160,18 @@ const start = async () => {
   /* Scene                                                                 */
   /* -------------------------------------------------------------------- */
 
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+  // same ?v= as this file
+  const sibling = (file) => import(`./${file}${new URL(import.meta.url).search}`);
+  const gif = posting ? await sibling("gif-look.js") : null;
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !gif, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
   canvas.className = "hero-canvas";
   canvas.setAttribute("aria-hidden", "true");
 
   const scene = new THREE.Scene();
+  const drawGif = gif?.gifLook(renderer);
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 80);
   const TAN = Math.tan(THREE.MathUtils.degToRad(14));
 
@@ -173,7 +179,8 @@ const start = async () => {
   // true colours, the shaded side is a soft cool step (see `ramp`).
   const sun = new THREE.DirectionalLight(0xffffff, Math.PI);
   sun.position.set(1.2, 1.6, 3);
-  scene.add(sun);
+  if (gif) gif.gifLights(scene);
+  else scene.add(sun);
   const ramp = new THREE.DataTexture(new Uint8Array([196, 204, 232, 255, 255, 255, 255, 255]), 2, 1, THREE.RGBAFormat);
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
   ramp.needsUpdate = true;
@@ -198,9 +205,9 @@ const start = async () => {
       side: source.side,
     };
     // the face stays unshaded so the expression reads cleanly
-    node.material = /Face|Eye/i.test(source.name)
-      ? new THREE.MeshBasicMaterial(options)
-      : new THREE.MeshToonMaterial({ ...options, gradientMap: ramp });
+    const isFace = /Face|Eye/i.test(source.name);
+    if (gif) node.material = gif.gifPaint(options, isFace);
+    else node.material = isFace ? new THREE.MeshBasicMaterial(options) : new THREE.MeshToonMaterial({ ...options, gradientMap: ramp });
     source.dispose();
     node.frustumCulled = false;
     if (node.morphTargetDictionary && "Blink" in node.morphTargetDictionary) faces.push(node);
@@ -251,7 +258,7 @@ const start = async () => {
     }
     return new THREE.BufferAttribute(amount, 1);
   };
-  for (const mesh of skinned) {
+  for (const mesh of gif ? [] : skinned) {
     const scale = mesh.getWorldScale(new THREE.Vector3()).y || 1;
     inkWidth.value = 0.0042 / scale;
     mesh.geometry.setAttribute("ink", inkAmount(mesh));
@@ -264,8 +271,7 @@ const start = async () => {
   }
 
   if (listening) {
-    // same ?v= as this file
-    const { wearHeadphones } = await import(`./headphones.js${new URL(import.meta.url).search}`);
+    const { wearHeadphones } = await sibling("headphones.js");
     wearHeadphones({ model, ink: makeInk(0.001), paint: (color) => new THREE.MeshToonMaterial({ color, gradientMap: ramp }) });
   }
 
@@ -561,6 +567,55 @@ const start = async () => {
         wag = 0.3;
       },
     },
+    // Chat page: hammering out a reply, eyes on the keys
+    type: {
+      time: Infinity,
+      own: ["armR", "armL"],
+      run(t, clock) {
+        const e = THREE.MathUtils.smoothstep(clock, 0, 0.2);
+        for (const s of ["L", "R"]) {
+          const tap = Math.max(0, Math.sin(clock * 15 + (s === "L" ? 0 : Math.PI)));
+          arm(s, 1.1 * e, (0.8 + tap * 0.05) * e);
+          fore(s, 0.95 * e, (0.5 + tap * 0.3) * e);
+          hand(s, 0, 0, (0.35 + tap * 0.35) * e);
+          fingers(s, (0.3 + tap * 0.3) * e);
+        }
+        add("Head", -0.2 * e, Math.sin(clock * 2.1) * 0.14 * e, 0.04 * e);
+        add("Chest", -0.08 * e);
+        look.hold = e;
+        wag = 1.8;
+      },
+    },
+    // Chat page: paw under the chin, arms half folded
+    ponder: {
+      time: 3.4,
+      own: ["armR", "armL"],
+      run(t, clock) {
+        const e = envelope(clock, this.time);
+        arm("R", 0.75 * e, 0.9 * e);
+        fore("R", 2.25 * e, 0.35 * e);
+        hand("R", 0, 0, 0.1 * e);
+        fingers("R", e);
+        arm("L", 0.95 * e, 0.7 * e);
+        fore("L", 1.5 * e, -0.1 * e);
+        add("Head", 0.14 * e, -0.16 * e, (0.16 + Math.sin(clock * 3) * 0.04) * e);
+        look.hold = e;
+        wag = 0.5;
+      },
+    },
+    // Chat page: ears back, glaring
+    mad: {
+      time: 2.6,
+      run(t, clock) {
+        const e = envelope(clock, this.time);
+        add("Head", -0.16 * e, Math.sin(clock * 22) * 0.05 * e, 0);
+        add("LeftEar_Bone_01", -0.2 * e, 0, 0.5 * e);
+        add("RightEar_Bone_01", -0.2 * e, 0, -0.5 * e);
+        face.Angry = e;
+        look.hold = e;
+        wag = 0.2;
+      },
+    },
     // intro: head pops up over the bottom edge, paws on the "ledge", looks around
     peek: {
       time: Infinity,
@@ -637,7 +692,7 @@ const start = async () => {
       },
     },
   };
-  const IDLE_GESTURES = listening ? (calm.matches ? ["tilt"] : ["cuff", "paws", "tilt"]) : ["wave", "think", "present", "tilt", "stretch", "hop", "tilt", "wave"];
+  const IDLE_GESTURES = listening ? (calm.matches ? ["tilt"] : ["cuff", "paws", "tilt"]) : posting ? (calm.matches ? ["tilt"] : ["tilt", "ponder", "tilt", "stretch"]) : ["wave", "think", "present", "tilt", "stretch", "hop", "tilt", "wave"];
 
   let gesture = null;
   let gestureClock = 0;
@@ -673,7 +728,9 @@ const start = async () => {
     // straight-on intro shot: ARX flies at the lens from far away
     boop: { dir: [0, 0.02, 1], look: [0, 1.22, 0], height: 1.6, width: 1.15, shift: 0 },
     // resting framing inside the page hero
-    hero: listening
+    hero: posting
+      ? { dir: [0.03, 0.03, 1], look: [0, 1.22, 0], height: 0.94, width: 0.94, shift: 0 }
+      : listening
       ? { dir: [-0.12, -0.05, 1], look: [0, 1.3, 0], height: 0.98, width: 0.9, shift: 0 }
       : { dir: [0.04, 0.05, 1], look: [0, 0.86, 0], height: 1.98, width: 1.5, shift: 0 },
   };
@@ -703,7 +760,7 @@ const start = async () => {
     const h = canvas.clientHeight || canvas.parentElement?.clientHeight || innerHeight;
     if (!w || !h) return;
     // Limit the full-screen multisampled buffer on large and high-DPI displays.
-    const ratio = canvas.classList.contains("is-intro") ? ARX.effectRatio(w, h, 1.5) : Math.min(devicePixelRatio || 1, 2);
+    const ratio = gif ? 1 / gif.pixelFor(w) : canvas.classList.contains("is-intro") ? ARX.effectRatio(w, h, 1.5) : Math.min(devicePixelRatio || 1, 2);
     if (size.w === w && size.h === h && renderer.getPixelRatio() === ratio) return;
     size = { w, h };
     renderer.setDrawingBufferSize(w, h, ratio);
@@ -914,6 +971,7 @@ const start = async () => {
     const happy = blepNow > 0 ? 0 : face.Pleased;
     setFace("WinkBlep", blepNow);
     setFace("Pleased", happy);
+    setFace("Angry", face.Angry);
     setFace("Oh", blepNow > 0 ? 0 : face.Oh);
     setFace("Ah", blepNow > 0 ? 0 : face.Ah);
     setFace("Blink", blepNow > 0 || happy > 0.3 ? 0 : Math.max(face.Blink, Math.sin((blink / 0.16) * Math.PI)));
@@ -939,9 +997,11 @@ const start = async () => {
     if (Math.abs(rig.shift) > 0.001) {
       camera.setViewOffset(size.w, size.h, rig.shift * size.w, 0, size.w, size.h);
     }
-    renderer.render(scene, camera);
+    if (drawGif) drawGif(scene, camera);
+    else renderer.render(scene, camera);
   };
 
+  let nextDraw = 0;
   const tick = () => {
     if (!running) return;
     if (document.hidden || (!visible && introDone)) {
@@ -960,6 +1020,8 @@ const start = async () => {
     rig.pos.lerp(goal.pos, ease);
     rig.look.lerp(goal.look, ease);
     rig.shift += (goal.shift - rig.shift) * ease;
+    if (gif && clock.elapsedTime < nextDraw) return; // a GIF only has so many frames
+    nextDraw = clock.elapsedTime + 1 / gif?.FPS;
     render();
   };
   const run = () => {

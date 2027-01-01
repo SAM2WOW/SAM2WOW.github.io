@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="description" content="Chat with ARX, live from 1996." />
+    <title>/arx/ - Chat with Arx</title>
+    <meta name="theme-color" content="#eef2ff" />
+    <link rel="canonical" href="https://arxu.gay/chat" />
+    <link rel="icon" type="image/jpeg" href="/assets/arx-profile.jpg" />
+    <link rel="apple-touch-icon" href="/assets/arx-profile.jpg" />
+    <script>
+      try {
+        document.documentElement.dataset.style = localStorage.getItem("arxBoard") || "yotsuba-b";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/css/chat.css?v=20270101-12" />
+    <script type="importmap">
+      { "imports": { "three": "/js/vendor/three.module.min.js" } }
+    </script>
+    <script src="/js/chat.js?v=20270101-12" type="module"></script>
+  </head>
+  <body>
+    <nav class="boards" aria-label="Site">
+      [ <a href="/">home</a> / <a href="/photos">photos</a> / <a href="/music">music</a> / <a href="/chat" aria-current="page">chat</a> ]
+    </nav>
+
+    <header class="head" id="top">
+      <button class="banner" type="button" data-banner aria-label="Next banner"><img width="300" height="100" alt="" /></button>
+      <h1>/arx/ - Chat with Arx</h1>
+    </header>
+
+    <hr />
+
+    <main class="thread" data-thread aria-live="polite" aria-label="Thread"></main>
+
+    <hr />
+
+    <div class="below" id="bottom">
+      <p class="below__status"><span data-status>No new posts</span></p>
+      <p class="below__links">[<a href="#top">Top</a>] [<button type="button" data-new>New thread</button>]</p>
+      <p class="below__stats" data-stats title="Replies / Images / Posters"></p>
+    </div>
+
+    <footer class="foot">
+      <label>Style:
+        <select data-style-pick>
+          <option value="yotsuba-b">Yotsuba B</option>
+          <option value="yotsuba">Yotsuba</option>
+          <option value="tomorrow">Tomorrow</option>
+        </select>
+      </label>
+      <p>Best viewed in Netscape at 800x600. Your posts stay in your browser.</p>
+    </footer>
+
+    <div class="desk">
+      <div class="desk__arx" data-hero-stage data-mascot="chat"></div>
+      <button class="desk__poke" type="button" data-hero-poke aria-label="Poke ARX"></button>
+      <form class="qr" data-form>
+        <div class="qr__bar">Reply to Thread No.<span data-thread-no></span></div>
+        <div class="qr__who">
+          <input name="name" placeholder="Name" aria-label="Name" autocomplete="off" maxlength="30" />
+          <input name="options" placeholder="Options" aria-label="Options" autocomplete="off" maxlength="20" />
+        </div>
+        <textarea name="comment" rows="4" placeholder="Comment" aria-label="Comment" maxlength="2000" enterkeyhint="send"></textarea>
+        <div class="qr__send">
+          <input name="file" type="file" accept="image/*" aria-label="Image (stays in your browser)" />
+          <button type="submit">Post</button>
+        </div>
+      </form>
+    </div>
+    <noscript>Arx needs JavaScript to talk.</noscript>
+  </body>
+</html>
