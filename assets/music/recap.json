@@ -1,0 +1,91 @@
+{
+ "year": 2026,
+ "songs": [
+  {
+   "id": "fgQ_NH-hvGI",
+   "title": "Focus Focus",
+   "artist": "Kyary Pamyu Pamyu",
+   "art": "https://i.ytimg.com/vi/fgQ_NH-hvGI/maxresdefault.jpg"
+  },
+  {
+   "id": "MVzWZfe8g3c",
+   "title": "GALA",
+   "artist": "XG",
+   "art": "https://yt3.googleusercontent.com/UqvRKtiDxAlqhPXhB7aw9Ce7rmIs5_eYniZl7KKxRV9xJi4wrLdoOw4DSyEjFXGjd8FTEV_A5oY9yrjK"
+  },
+  {
+   "id": "g6zjKZAP3rk",
+   "title": "Tsukihime",
+   "artist": "Kyary Pamyu Pamyu",
+   "art": "https://yt3.googleusercontent.com/I11UZmIpa8hG1lX-E0QXb70lIb_7AMRb1MwZ8LN0ak4KmmKL91NExJc3AMY6_jcAAot1VxsC8tZ1uKs"
+  },
+  {
+   "id": "7Am9TCA3WrA",
+   "title": "NEW KAWAII",
+   "artist": "FRUITS ZIPPER",
+   "art": "https://i.ytimg.com/vi/7Am9TCA3WrA/maxresdefault.jpg"
+  },
+  {
+   "id": "PBKbf9wlntg",
+   "title": "Delulu",
+   "artist": "KiiiKiii",
+   "art": "https://yt3.googleusercontent.com/8CmQL8Y-zZj_XE3HS0FoXTGT90AikLML0o06ofb52VLElvs_Yua8cUe3x-DbYZ9JtfilhZRDgnPjDBeW6Q"
+  },
+  {
+   "id": "12ELDQy3IUc",
+   "title": "SPAGHETTI (feat. j-hope)",
+   "artist": "LE SSERAFIM",
+   "art": "https://yt3.googleusercontent.com/xK6zmSTXLvl7CErbpTUk2j_KcN8S06uwJr0XWZDd8UgHNq5nEUwgI5Xk2lviE-mrf1uVeVtNRmXD58js"
+  },
+  {
+   "id": "jcKUEQMCqYc",
+   "title": "mosi mosi?",
+   "artist": "楽音",
+   "art": "https://yt3.googleusercontent.com/6Ks1HBzt-dvLwo_nOBGvueMw7An7yX14n3Zf1TG67pI90G6W6AB8K4X3TZrADYF3iwzehgEV6CaWhqgv"
+  },
+  {
+   "id": "b8xFEnrDuIU",
+   "title": "paw, paw!",
+   "artist": "ILLIT",
+   "art": "https://yt3.googleusercontent.com/3RNsv7dNTYSBpuSWmpWM6PiYgQAaCXKvi8ION2AH2OaQHc-vW5-rJW4PqztU9XGaX-5z3sMc5RMTMc8n"
+  },
+  {
+   "id": "nMx-tMPidK4",
+   "title": "iffy iffy",
+   "artist": "LE SSERAFIM",
+   "art": "https://yt3.googleusercontent.com/ugpyRxhD8Nqn2Jrvh3w0dxJXZGysSSBCB3INhfSh8ufeiy5YL8ZRL8lyfiLHoo6Lu1_lqm7umyX9MQ2Q"
+  },
+  {
+   "id": "Zj8lmg6NpOg",
+   "title": "花隈の歌は可愛いし小春六花はマジでうるさい",
+   "artist": "GYARI(Cocoa cigarette-P)",
+   "art": "https://i.ytimg.com/vi/Zj8lmg6NpOg/maxresdefault.jpg"
+  }
+ ],
+ "artists": [
+  {
+   "name": "Kyary Pamyu Pamyu",
+   "art": "https://yt3.googleusercontent.com/nABn3FVn_Jx-8JDMzCtJaYb5_5YHwFVZGyt2-dwr3ozO2V2eC9oGtL72W1_4bYGe2zB4UInlgllElA"
+  },
+  {
+   "name": "MEG",
+   "art": "https://yt3.googleusercontent.com/BfxE9BWP-J7wpYdG0WzchC-SVjliSB8YCUX7ZNtEBv3c6g18jm15VemfUkLQJx1k6mTnxJQ-DA"
+  },
+  {
+   "name": "XG",
+   "art": "https://yt3.googleusercontent.com/kqrGo8-M0OmRHbT9ECjw7nHDdFmh9ClqGPWAZab1yGoeCoXEM9kAM8y_2S_kvLDMNSWVDBW5TohfAP4"
+  },
+  {
+   "name": "KiiiKiii",
+   "art": "https://yt3.googleusercontent.com/tiRbL3TcPpr8k8sCMXvY23O3cP4cuAtOWWKW1RDzgrve49YAsGrfiKcLjmQQueG1RQroVLXxfb_vHgSA"
+  },
+  {
+   "name": "LE SSERAFIM",
+   "art": "https://yt3.googleusercontent.com/8YB2NaZiMvNlvdIEXdGSMfP-aTOHXAbdXy1hvZ_SVfXkTsKFy6YQlmnIk-aiDZ1ew7tNMhe3cPUow1g"
+  },
+  {
+   "name": "Yorushika",
+   "art": "https://yt3.googleusercontent.com/ufS1qifPTVxSR1_xBz6F75iymu07Qdgplp0Qp3uJBWZuSrpgP6GWFkog-99E8bvH6o5xAmnzzNENskFZ"
+  }
+ ]
+}

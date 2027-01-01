@@ -22,6 +22,8 @@ const pctEl = document.querySelector("[data-intro-pct]");
 const barEl = document.querySelector("[data-intro-bar]");
 const heroStatus = document.querySelector("[data-hero-status]");
 const poke = document.querySelector("[data-hero-poke]");
+const listening = stage?.dataset.mascot === "music"; // the Music page: headphones on, dancing
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const wantsIntro = root.classList.contains("intro-pending");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const nextFrame = () => new Promise(requestAnimationFrame);
@@ -202,27 +204,70 @@ const start = async () => {
     source.dispose();
     node.frustumCulled = false;
     if (node.morphTargetDictionary && "Blink" in node.morphTargetDictionary) faces.push(node);
-    if (node.isSkinnedMesh) skinned.push(node);
+    if (node.isSkinnedMesh && !/Eye/i.test(source.name)) skinned.push(node); // these get an outline
   });
 
   const inkWidth = { value: 0.0042 };
-  const ink = new THREE.MeshBasicMaterial({ color: 0x0a2468, side: THREE.BackSide });
-  ink.onBeforeCompile = (shader) => {
-    shader.uniforms.uInk = inkWidth;
-    shader.vertexShader = `uniform float uInk;\n${shader.vertexShader}`.replace(
-      "#include <begin_vertex>",
-      "#include <begin_vertex>\n\ttransformed += normalize( objectNormal ) * uInk;"
-    );
+  // `back` depth-tests the ink that much further away, so surfaces that nearly
+  // touch (chin and neck, hair and brow) don't get broken hairlines between them.
+  const makeInk = (back) => {
+    const ink = new THREE.MeshBasicMaterial({ color: 0x0a2468, side: THREE.BackSide });
+    ink.onBeforeCompile = (shader) => {
+      shader.uniforms.uInk = inkWidth;
+      shader.uniforms.uBack = { value: back };
+      shader.vertexShader = `uniform float uInk;\nuniform float uBack;\nattribute float ink;\n${shader.vertexShader}`
+        .replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\n#ifdef USE_SKINNING\n\ttransformed += normalize( objectNormal ) * uInk * ink;\n#else\n\ttransformed += normalize( normal ) * uInk * ink;\n#endif"
+        )
+        .replace(
+          "#include <project_vertex>",
+          "#include <project_vertex>\n\tvec4 inkBack = projectionMatrix * ( mvPosition - vec4( 0.0, 0.0, uBack, 0.0 ) );\n\tgl_Position.z = inkBack.z / inkBack.w * gl_Position.w;"
+        );
+    };
+    return ink;
+  };
+  const ink = makeInk(0.012);
+  // The outline is the model swollen along its normals, so it pokes out of
+  // hollows too. Eyes, nose and mouth have their own drawn lines: no ink there.
+  const inkAmount = (mesh) => {
+    const { position, uv } = mesh.geometry.attributes;
+    const amount = new Float32Array(position.count).fill(1);
+    if (faces.includes(mesh)) {
+      for (let i = 0; i < amount.length; i++) {
+        const x = Math.abs(position.getX(i));
+        const y = position.getY(i);
+        if (position.getZ(i) < 0.02) {
+          // fluff inside the ears, which has its own corner of the texture
+          if (x > 0.055 && y > 1.38 && y < 1.471 && uv.getY(i) < 0.1325) amount[i] = 0;
+          continue;
+        }
+        const eye = Math.hypot((x - 0.045) / 0.044, (y - 1.356) / 0.05);
+        const muzzle = Math.hypot(x / 0.082, (y - 1.298) / 0.05);
+        amount[i] = THREE.MathUtils.smoothstep(Math.min(eye, muzzle), 1, 1.25);
+        // the chin barely clears the neck behind it: a fuller line, or it breaks up
+        if (y < 1.262) amount[i] *= 1 + THREE.MathUtils.smoothstep(0.075 - x, 0, 0.03);
+      }
+    }
+    return new THREE.BufferAttribute(amount, 1);
   };
   for (const mesh of skinned) {
     const scale = mesh.getWorldScale(new THREE.Vector3()).y || 1;
     inkWidth.value = 0.0042 / scale;
+    mesh.geometry.setAttribute("ink", inkAmount(mesh));
     const outline = new THREE.SkinnedMesh(mesh.geometry, ink);
     outline.bind(mesh.skeleton, mesh.bindMatrix);
     outline.morphTargetInfluences = mesh.morphTargetInfluences;
     outline.morphTargetDictionary = mesh.morphTargetDictionary;
     outline.frustumCulled = false;
     mesh.parent.add(outline);
+  }
+
+  let moveCable = () => {};
+  if (listening) {
+    // same ?v= as this file
+    const { wearHeadphones } = await import(`./headphones.js${new URL(import.meta.url).search}`);
+    moveCable = wearHeadphones({ model, ink: makeInk(0.001), paint: (color) => new THREE.MeshToonMaterial({ color, gradientMap: ramp }) });
   }
 
   const setFace = (name, value) => {
@@ -333,7 +378,71 @@ const start = async () => {
     body.roll += 0.02;
   };
 
+  // Music page: nods on the beat, shifts weight every other beat, elbows pumping.
+  const BEAT = 1.85; // beats per second (111 bpm)
+  let energy = 0.6; // dances harder while a song plays
+  const poseGroove = (time, w, free) => {
+    const beat = time * BEAT;
+    energy += ((calm.matches ? 0.2 : ARX.playing ? 1.15 : 0.6) - energy) * 0.03;
+    const nod = (0.5 + 0.5 * Math.cos(beat * Math.PI * 2)) ** 1.6 * energy; // peaks on the beat
+    const side = Math.sin(beat * Math.PI) * energy;
+    const slow = Math.sin(beat * Math.PI * 0.25); // turns toward one side, then the other
+    add("Hips", -0.04, side * 0.07, side * 0.09);
+    add("Spine", 0.05 - nod * 0.05, slow * 0.08, -side * 0.06);
+    add("Chest", -0.02 - nod * 0.06, slow * 0.08, -side * 0.05);
+    add("Neck", -nod * 0.06, 0, side * 0.03);
+    add("Head", 0.1 - nod * 0.2, slow * 0.1 * w, 0.05 + side * 0.09);
+    add("LeftShoulder", 0, 0, 0.06 + side * 0.07);
+    add("RightShoulder", 0, 0, -0.06 + side * 0.07);
+    for (const s of ["L", "R"]) {
+      const own = free[`arm${s}`];
+      const pump = (s === "L" ? side : -side) * 0.16 - nod * 0.06;
+      arm(s, (1.12 - pump * 0.5) * own, (0.5 + pump) * own);
+      fore(s, (1.75 + pump) * own, 0.12 * own);
+      hand(s, 0, 0, 0.25 * own);
+      fingers(s, 1.15 * own);
+    }
+    leg("L", (0.1 - side * 0.08) * free.legs, (0.22 + nod * 0.14) * free.legs, 0.05 * free.legs);
+    leg("R", (0.1 + side * 0.08) * free.legs, (0.22 + nod * 0.14) * free.legs, 0.05 * free.legs);
+    body.y += -0.028 * nod;
+    body.roll += side * 0.025;
+    face.Pleased = Math.max(face.Pleased, THREE.MathUtils.smoothstep(Math.sin(time * 0.5), 0.1, 0.3)); // lost in it half of the time
+    wag = 2;
+  };
+
   const GESTURES = {
+    // one paw pressed to the headphones, eyes shut
+    cuff: {
+      time: 4.3,
+      own: ["armR"],
+      run(t, clock) {
+        const e = envelope(clock, this.time);
+        arm("R", 0.1 * e, 0.6 * e);
+        fore("R", 0.3 * e, 2.5 * e);
+        hand("R", -0.7 * e, 0.5 * e, 0.1 * e);
+        fingers("R", 0.25 * e);
+        add("Head", -0.04 * e, 0, -0.12 * e);
+        face.Pleased = Math.max(face.Pleased, e);
+        look.hold = e;
+      },
+    },
+    // both paws up, side to side
+    paws: {
+      time: 4.3,
+      own: ["armR", "armL"],
+      run(t, clock) {
+        const e = envelope(clock, this.time);
+        const sway = Math.sin(clock * BEAT * Math.PI) * 0.12;
+        arm("L", (-1.28 + sway) * e, 0.2 * e);
+        arm("R", (-1.2 - sway) * e, 0.2 * e);
+        fore("L", 0, (0.45 - sway) * e);
+        fore("R", 0, (0.45 + sway) * e);
+        fingers("L", 0.1 * e);
+        fingers("R", 0.1 * e);
+        face.Pleased = Math.max(face.Pleased, e);
+        wag = 3;
+      },
+    },
     // big friendly hello
     wave: {
       time: 2.3,
@@ -528,7 +637,7 @@ const start = async () => {
       },
     },
   };
-  const IDLE_GESTURES = ["wave", "think", "present", "tilt", "stretch", "hop", "tilt", "wave"];
+  const IDLE_GESTURES = listening ? (calm.matches ? ["tilt"] : ["cuff", "paws", "tilt"]) : ["wave", "think", "present", "tilt", "stretch", "hop", "tilt", "wave"];
 
   let gesture = null;
   let gestureClock = 0;
@@ -564,7 +673,9 @@ const start = async () => {
     // straight-on intro shot: ARX flies at the lens from far away
     boop: { dir: [0, 0.02, 1], look: [0, 1.22, 0], height: 1.6, width: 1.15, shift: 0 },
     // resting framing inside the page hero
-    hero: { dir: [0.04, 0.05, 1], look: [0, 0.86, 0], height: 1.98, width: 1.5, shift: 0 },
+    hero: listening
+      ? { dir: [-0.12, -0.05, 1], look: [0, 1.3, 0], height: 0.98, width: 0.9, shift: 0 }
+      : { dir: [0.04, 0.05, 1], look: [0, 0.86, 0], height: 1.98, width: 1.5, shift: 0 },
   };
   const rig = { pos: new THREE.Vector3(), look: new THREE.Vector3(), shift: 0 };
   const goal = { pos: new THREE.Vector3(), look: new THREE.Vector3(), shift: 0 };
@@ -629,7 +740,7 @@ const start = async () => {
       const near = Math.hypot(event.clientX - cx, event.clientY - (rect.top + rect.height / 2)) < rect.width * 0.75;
       if (near && !pointerNear && idle && !gesture) {
         earFlick = 1; // notices you coming over
-        act(Math.random() < 0.5 ? "tilt" : "wave");
+        act(Math.random() < 0.5 ? "tilt" : listening ? "paws" : "wave");
       }
       pointerNear = near;
     },
@@ -732,7 +843,7 @@ const start = async () => {
         const taken = gesture.flat ? 1 : envelope(gestureClock, gesture.time);
         for (const limb of gesture.own) free[limb] = 1 - taken;
       }
-      poseIdle(time, gesture ? 0.75 : 1, free);
+      (listening ? poseGroove : poseIdle)(time, gesture ? 0.75 : 1, free);
     }
 
     // eyes on the pointer; when it has been still for a while, glance around
@@ -819,6 +930,7 @@ const start = async () => {
       turntable.position.set(0, bodyNow.y, 0);
       turntable.rotation.set(0, spin + look.x * 0.1 * follow, bodyNow.roll);
     }
+    moveCable(dt);
   };
 
   const render = () => {
@@ -899,7 +1011,7 @@ const start = async () => {
         if (p >= 1) {
           flight = null;
           squash = 0.18;
-          act("wave");
+          act(listening ? "cuff" : "wave");
         }
       };
     } else {
@@ -924,7 +1036,7 @@ const start = async () => {
     await compiled;
     setProgress(0.94);
     render();
-    await ARX.waitForGPU(renderer.getContext());
+    await ARX.waitForGPU?.(renderer.getContext()); // only fx.js pages track this
     if (introDone) return;
     await ARX.wallpaperReady;
     setProgress(0.98, "Finishing…");

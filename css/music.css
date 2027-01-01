@@ -1,0 +1,1294 @@
+/*
+  The Music page. A different machine from the rest of the site: a Windows 8 hub
+  you pan sideways, set in light lowercase type with flat tiles.
+
+  One hue (magenta) in three depths, plus white. Covers and ARX bring the rest.
+*/
+
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  color-scheme: dark;
+  --pink: #e6007a;
+  --deep: #a3005a;
+  --wine: #5c0636;
+  --night: #19050f;
+  --dim: rgba(255, 255, 255, 0.62);
+  --metro: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --edge: clamp(20px, 5vw, 76px);
+  --head: 112px; /* where content starts under the bar */
+  --foot: 52px;
+  --gap: 8px;
+  --unit: clamp(104px, calc((100dvh - var(--head) - var(--foot) - 2 * var(--gap)) / 3), 400px);
+  font: 300 17px/1.3 "Segoe UI", "SegoeUI", "Helvetica Neue", Roboto, "Hiragino Sans", "PingFang SC", "Yu Gothic UI", "Microsoft YaHei UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  background: var(--night);
+}
+
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Bar: a round back button out of the app, then the sections inside it ------ */
+
+.bar {
+  position: fixed;
+  z-index: 5;
+  top: 24px;
+  left: var(--edge);
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+.back,
+.onward {
+  display: grid;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  place-items: center;
+  transition: color 0.12s, background 0.12s;
+}
+
+.back {
+  width: 46px;
+  height: 46px;
+}
+
+.back svg,
+.onward svg {
+  width: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+.back:hover,
+.onward:hover {
+  color: var(--pink);
+  background: #fff;
+}
+
+.back:active,
+.onward:active {
+  scale: 0.94;
+}
+
+.pivot {
+  position: relative;
+  display: flex;
+  gap: 0.78em;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.pivot button {
+  color: rgba(255, 255, 255, 0.55);
+  transition: color 0.2s;
+}
+
+.pivot button:hover,
+.pivot [aria-current] {
+  color: #fff;
+}
+
+.onward {
+  position: fixed;
+  z-index: 4;
+  top: 50%;
+  right: 36px;
+  width: 68px;
+  height: 68px;
+  margin-top: -34px;
+  background: var(--night);
+}
+
+/* Hub ------------------------------------------------------------------- */
+
+.hub {
+  display: flex;
+  height: 100dvh;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  outline: 0;
+}
+
+.hub.is-dragged,
+.hub.is-dragged * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.hub::-webkit-scrollbar {
+  display: none;
+}
+
+.hub > section {
+  position: relative;
+  flex: none;
+  height: 100%;
+}
+
+.recent,
+.liked,
+.year,
+.artists {
+  padding: var(--head) 0 var(--foot) 72px;
+}
+
+/* whichever section ends the hub */
+.hub > section:not(.now, :has(~ section:not([hidden]))) {
+  padding-right: var(--edge);
+}
+
+/* Last played ----------------------------------------------------------- */
+
+.now {
+  width: calc(100vw - 212px); /* the next section always peeks in */
+  max-width: 1720px;
+  overflow: hidden;
+}
+
+/* nothing else to pan to yet */
+.hub:not(:has(> section:not(.now, [hidden]))) .now {
+  width: 100vw;
+  max-width: none;
+}
+
+.now__cover {
+  position: absolute;
+  inset: 0;
+  background: var(--pink);
+}
+
+/* the cover, blown up and printed in one ink */
+.now__art {
+  position: absolute;
+  inset: 0;
+  filter: grayscale(1) contrast(1.15) brightness(1.15);
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  animation: develop 0.7s ease-out;
+  scale: 1.28; /* also crops the black bars of video stills */
+  will-change: transform;
+}
+
+.now__arx {
+  position: absolute;
+  left: calc(75.5% - 60dvh);
+  bottom: 0;
+  width: 120dvh;
+  height: 97%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  translate: 0 14%;
+  transition: opacity 0.2s, translate 0.7s var(--metro);
+}
+
+.hero-canvas.is-ready {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.now__poke {
+  position: absolute;
+  z-index: 2;
+  left: calc(75.5% - 24dvh);
+  bottom: 0;
+  width: 48dvh;
+  height: 78%;
+  touch-action: pan-x;
+  cursor: grab;
+}
+
+.now__intro {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--head) - 2px);
+  left: var(--edge);
+  pointer-events: none;
+}
+
+.now__app {
+  margin-left: -0.04em;
+  font-size: clamp(46px, min(7.4vw, 14dvh), 168px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.now__about {
+  margin-top: 0.5em;
+  font-size: clamp(19px, 2vw, 34px);
+  line-height: 1.2;
+}
+
+.now__song {
+  position: absolute;
+  z-index: 2;
+  right: calc(24.5% + 26dvh);
+  bottom: var(--foot);
+  left: var(--edge);
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.now__song :is(a, button) {
+  pointer-events: auto;
+}
+
+.now__title {
+  font-size: clamp(28px, var(--fit, 4vw), 84px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.now__artist {
+  margin-top: 8px;
+  font-size: clamp(18px, 1.7vw, 28px);
+  line-height: 1.2;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  place-items: center;
+  transition: color 0.12s, background 0.12s;
+}
+
+.play svg {
+  width: 48px;
+  fill: currentColor;
+}
+
+.play:hover {
+  color: var(--pink);
+  background: #fff;
+}
+
+.play:active {
+  scale: 0.94;
+}
+
+.play__stop,
+.play.is-playing .play__go {
+  display: none;
+}
+
+.play.is-playing .play__stop {
+  display: inline;
+}
+
+/* Tiles ----------------------------------------------------------------- */
+/* Songs come in blocks of 2 x 3 cells. Blocks sit side by side on a wide
+   screen and stack on a phone; --b is the block, --c and --r the cell. */
+
+.tiles {
+  display: grid;
+  grid-auto-columns: var(--unit);
+  grid-template-rows: repeat(3, var(--unit));
+  gap: var(--gap);
+}
+
+.tile {
+  position: relative;
+  grid-column: calc(var(--b) * 2 + var(--c)) / span var(--w, 1);
+  grid-row: var(--r) / span var(--h, 1);
+  perspective: 900px;
+}
+
+.tile--large {
+  --w: 2;
+  --h: 2;
+}
+
+.tile--wide {
+  --w: 2;
+}
+
+.tile__body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) rotateX(var(--flip, 0deg)) scale(var(--ts, 1));
+  transform-style: preserve-3d;
+  transition: transform 0.55s var(--metro);
+}
+
+.tile.is-pressed .tile__body {
+  --ts: 0.97;
+  transition-duration: 0.08s;
+}
+
+.tile__front,
+.tile__back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--wine);
+  backface-visibility: hidden;
+}
+
+.tile__back,
+.tile__label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px 12px 11px;
+  background: var(--flat, var(--pink));
+}
+
+.tile__back {
+  transform: rotateX(180deg);
+}
+
+.tile.is-flipped {
+  --flip: 180deg;
+}
+
+@media (hover: hover) {
+  .tile:not(.tile--wide):hover {
+    --flip: 180deg;
+  }
+}
+
+.tile:focus-visible {
+  --flip: 180deg;
+}
+
+/* these carry their name on the front and have no back to turn to */
+.tile--wide,
+.tile--best {
+  --flip: 0deg !important;
+}
+
+.tile--wide .tile__front {
+  display: grid;
+  grid-template-columns: var(--unit) 1fr;
+}
+
+.tile b,
+.tile i {
+  display: -webkit-box;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 300;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.tile b {
+  font-size: clamp(17px, calc(var(--unit) * 0.125), 27px);
+  line-height: 1.12;
+}
+
+.tile i {
+  margin-top: 5px;
+  font-size: clamp(14px, calc(var(--unit) * 0.085), 18px);
+  line-height: 1.2;
+  -webkit-line-clamp: 1;
+}
+
+.tile--large b {
+  font-size: calc(var(--unit) * 0.27);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.tile--large i {
+  font-size: calc(var(--unit) * 0.12);
+}
+
+.tile--large :is(.tile__back) {
+  padding: 20px 22px;
+}
+
+/* a song without a cover is still a tile */
+.tile__front.is-blank::before {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  content: attr(data-letter);
+  font-size: calc(var(--unit) * 0.6);
+  font-weight: 200;
+  place-items: center;
+  background: var(--flat, var(--deep));
+}
+
+.tile--wide .is-blank::before {
+  right: auto;
+  width: var(--unit);
+  background: var(--wine);
+}
+
+.tile--wide .tile__label {
+  grid-column: 2;
+}
+
+.best .is-blank::before {
+  content: "";
+}
+
+/* Every tile arrives face down and turns over as it is panned into view. */
+
+.door {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotateY(var(--shut, -180deg));
+  transform-style: preserve-3d;
+}
+
+.door::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--flat, var(--pink));
+  transform: rotateY(180deg) translateZ(1px);
+  backface-visibility: hidden;
+}
+
+/* type and list rows have no back, so they swing in on a hinge instead */
+.hinge {
+  display: block;
+  opacity: 0;
+  transform: rotateY(-88deg);
+  transform-origin: 0 50%;
+}
+
+.from-left {
+  --shut: 180deg;
+}
+
+.from-below {
+  --shut: 0deg;
+}
+
+.from-below > .door {
+  transform: rotateX(-180deg);
+}
+
+.from-below > .door::before {
+  transform: rotateX(180deg) translateZ(1px);
+}
+
+.is-open > .door {
+  transform: none;
+  transition: transform 0.8s cubic-bezier(0.3, 0.55, 0.15, 1) var(--wait, 0ms);
+}
+
+.is-open > .hinge {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.15, 0.8, 0.2, 1) var(--wait, 0ms), opacity 0.12s linear var(--wait, 0ms);
+}
+
+/* Liked ----------------------------------------------------------------- */
+/* A heart of 7 x 6 covers. The name tucks in under its right side. */
+
+.liked {
+  --pip: 6px;
+  --cell: calc((var(--unit) * 3 + var(--gap) * 2 - var(--pip) * 5) / 6);
+}
+
+.liked__wall {
+  display: flex;
+  align-items: flex-end;
+}
+
+.heart {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(7, var(--cell));
+  grid-template-rows: repeat(6, var(--cell));
+  gap: var(--pip);
+}
+
+/* it beats while a song plays */
+.is-sounding .heart {
+  animation: beat 1.15s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%, 46%, 100% { scale: 1; }
+  12% { scale: 1.03; }
+  24% { scale: 1.004; }
+  34% { scale: 1.018; }
+}
+
+.heart .tile {
+  grid-column: var(--c);
+  grid-row: var(--r);
+  perspective: 600px;
+}
+
+.tile--pixel .tile__back {
+  display: grid;
+  padding: 0;
+  place-content: center;
+}
+
+.tile--pixel .tile__back::before {
+  width: calc(var(--cell) * 0.34);
+  aspect-ratio: 0.87;
+  margin-left: calc(var(--cell) * 0.06);
+  content: "";
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.tile--pixel .is-blank::before {
+  font-size: calc(var(--cell) * 0.6);
+}
+
+/* a pixel without a song shows its flat side for good */
+.tile--pixel .door:empty {
+  background: var(--flat);
+}
+
+.liked__name {
+  width: calc(var(--cell) * 4.4);
+  margin-left: calc(var(--cell) * -1.75);
+}
+
+.liked__name :is(b, i) {
+  display: -webkit-box;
+  overflow: hidden;
+  font-style: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.liked__name b {
+  padding-bottom: 0.1em; /* room for descenders inside the clamp */
+  font-size: clamp(24px, calc(var(--unit) * 0.25), 76px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.liked__name i {
+  margin-top: 4px;
+  font-size: clamp(16px, calc(var(--unit) * 0.11), 28px);
+  font-weight: 300;
+  line-height: 1.2;
+  -webkit-line-clamp: 1;
+}
+
+/* The year -------------------------------------------------------------- */
+
+.year {
+  display: flex;
+  gap: 64px;
+}
+
+.year__sum {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.year__number {
+  display: flex;
+  margin: -0.14em 0 0 -0.06em;
+  color: var(--pink);
+  font-size: calc(var(--unit) * var(--year, 2.1));
+  font-weight: 200;
+  line-height: 0.86;
+  letter-spacing: -0.07em;
+}
+
+.year__number > span,
+.year__facts > span,
+.year__rest > li {
+  perspective: 900px;
+}
+
+.year__facts {
+  display: flex;
+  gap: 44px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* a recap without play counts: the year takes the room and stands on the floor */
+.year__facts:empty {
+  display: none;
+}
+
+.year__sum:has(.year__facts:empty) {
+  --year: 2.9;
+  justify-content: flex-end;
+}
+
+.year__facts b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: clamp(44px, calc(var(--unit) * 0.38), 84px);
+  font-weight: 200;
+  letter-spacing: -0.03em;
+}
+
+.best {
+  display: flex;
+  gap: 26px;
+}
+
+.best .tile {
+  width: calc(var(--unit) * 3 + var(--gap) * 2);
+  height: calc(var(--unit) * 3 + var(--gap) * 2);
+}
+
+/* number one: its name runs over its own cover */
+.best .tile__front::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--pink);
+  mix-blend-mode: multiply;
+}
+
+.best .tile__front img {
+  filter: grayscale(1) contrast(1.1) brightness(1.1);
+  transition: scale 0.6s var(--metro);
+}
+
+.best .tile:hover img {
+  scale: 1.05;
+}
+
+.best .tile__label {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 26px 30px;
+  background: none;
+}
+
+.best b {
+  font-size: clamp(38px, calc(var(--unit) * 0.46), 104px);
+  font-weight: 200;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+}
+
+.best i {
+  margin-top: 12px;
+  font-size: clamp(18px, calc(var(--unit) * 0.13), 28px);
+}
+
+.year__rest {
+  display: grid;
+  width: 480px;
+  grid-auto-rows: 1fr;
+  height: calc(var(--unit) * 3 + var(--gap) * 2);
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 1.5em auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  font-size: clamp(17px, calc(var(--unit) * 0.12), 25px);
+  line-height: 1.3;
+}
+
+.line__place {
+  color: var(--pink);
+  font-size: 1.75em;
+  font-weight: 200;
+  line-height: 1;
+}
+
+.line img {
+  width: auto;
+  height: calc(var(--unit) / 3 - 14px);
+  aspect-ratio: 1;
+}
+
+.line b,
+.line i {
+  display: block;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 300;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line i {
+  color: var(--dim);
+  font-size: 0.78em;
+}
+
+.line__plays {
+  font-size: 1.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.line:hover b {
+  color: #ff5cad;
+}
+
+/* Artists --------------------------------------------------------------- */
+
+.faces {
+  display: grid;
+  grid-auto-columns: calc(var(--unit) * 1.5 + var(--gap) / 2);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, calc(var(--unit) * 1.5 + var(--gap) / 2));
+  gap: var(--gap);
+}
+
+.face {
+  perspective: 1100px;
+}
+
+.face__card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--flat, var(--deep));
+  backface-visibility: hidden;
+}
+
+.face img {
+  filter: grayscale(1) contrast(1.15) brightness(1.2);
+  mix-blend-mode: multiply;
+  transition: scale 0.6s var(--metro);
+}
+
+.face:nth-child(3n + 1) {
+  --flat: var(--pink);
+}
+
+.face:nth-child(3n) {
+  --flat: #c40068;
+}
+
+.face b {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 14px;
+  font-size: clamp(20px, calc(var(--unit) * 0.19), 40px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.face:hover img {
+  scale: 1.06;
+}
+
+/* Player ---------------------------------------------------------------- */
+
+.player {
+  position: fixed;
+  z-index: 6;
+  right: 0;
+  bottom: var(--foot);
+  display: flex;
+  background: var(--pink);
+  animation: slide-in 0.55s var(--metro);
+}
+
+.player__video {
+  width: 372px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.player__video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player__close {
+  display: grid;
+  width: 44px;
+  place-items: start center;
+  padding-top: 10px;
+  order: -1;
+}
+
+.player__close svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.player__close:hover {
+  background: var(--deep);
+}
+
+@keyframes slide-in {
+  from { translate: 100% 0; }
+}
+
+/* Motion: the Windows Phone turnstile ------------------------------------ */
+/* Everything swings in around the left edge of the screen, one after another. */
+
+.turn {
+  opacity: 0;
+}
+
+.is-in .turn {
+  opacity: 1;
+  animation: turn-in 0.6s var(--metro) calc(var(--i, 0) * 38ms) backwards;
+}
+
+@keyframes develop {
+  from { opacity: 0; }
+}
+
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: perspective(1300px) translateX(-60px) rotateY(-58deg);
+    transform-origin: -30vw 50%;
+  }
+  to {
+    transform: perspective(1300px) translateX(0) rotateY(0deg);
+    transform-origin: -30vw 50%;
+  }
+}
+
+.is-going .hub,
+.is-going .onward,
+.is-going .player {
+  opacity: 0;
+  transform: perspective(1300px) rotateY(50deg);
+  transform-origin: 0 50%;
+  transition: transform 0.22s cubic-bezier(0.6, 0, 0.9, 0.4), opacity 0.22s ease-in;
+}
+
+/* Phone ------------------------------------------------------------------ */
+/* Same hub, one section per screen; each one scrolls down on its own. */
+
+@media (max-height: 560px) and (min-aspect-ratio: 1) {
+  :root {
+    --head: 74px;
+    --foot: 20px;
+    --unit: max(70px, calc((100dvh - var(--head) - var(--foot) - 2 * var(--gap)) / 3));
+  }
+
+  .bar {
+    top: 14px;
+  }
+
+  .back {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pivot {
+    font-size: 24px;
+  }
+
+  .onward {
+    top: 42%;
+    width: 52px;
+    height: 52px;
+  }
+
+  .now__song {
+    gap: 14px;
+  }
+
+  .now__title {
+    font-size: clamp(22px, calc(var(--fit, 4vw) * 0.8), 48px);
+  }
+
+  .play {
+    width: 56px;
+    height: 56px;
+    border-width: 3px;
+  }
+
+  .play svg {
+    width: 32px;
+  }
+
+  .year__facts b {
+    font-size: 36px;
+  }
+
+  .tile:not(.tile--large, .tile--best) :is(b, i) {
+    font-size: 13px;
+    -webkit-line-clamp: 2;
+  }
+
+  .line {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+
+  .line img {
+    height: 22px;
+  }
+
+  .line span:has(> i) {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .player__video {
+    width: 356px;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 1) {
+  :root {
+    --edge: 20px;
+    --head: 92px;
+    --foot: 28px;
+    --unit: calc((100vw - 2 * var(--edge) - 18px - var(--gap)) / 2);
+  }
+
+  .bar {
+    top: max(18px, env(safe-area-inset-top));
+    right: 0;
+    gap: 18px;
+  }
+
+  .back {
+    flex: none;
+  }
+
+  .back {
+    width: 42px;
+    height: 42px;
+  }
+
+  .pivot {
+    gap: 0.7em;
+    min-width: 0;
+    padding-right: var(--edge);
+    overflow: auto hidden;
+    font-size: 26px;
+    scrollbar-width: none;
+  }
+
+  .onward {
+    display: none;
+  }
+
+  .hub {
+    scroll-snap-type: x mandatory;
+  }
+
+  .hub > section {
+    width: calc(100vw - 18px);
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-align: start;
+    scrollbar-width: none;
+  }
+
+  /* they start below the bar, so nothing scrolls through it */
+  .hub > :is(.recent, .liked, .year, .artists) {
+    height: calc(100% - var(--head));
+    margin-top: var(--head);
+    padding: 0 var(--edge) calc(var(--foot) + env(safe-area-inset-bottom));
+  }
+
+  .hub > .now {
+    overflow: hidden;
+  }
+
+  .now__arx {
+    left: -8%;
+    bottom: 22%;
+    width: 116%;
+    height: 56%;
+  }
+
+  .now__poke {
+    left: 18%;
+    bottom: 40%;
+    width: 64%;
+    height: 44%;
+  }
+
+  /* solid ground for the words, so they never fight ARX */
+  .now__song {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    min-height: 24%;
+    padding: 20px var(--edge) calc(26px + env(safe-area-inset-bottom));
+    gap: 16px;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    background: var(--pink);
+  }
+
+  .now__app {
+    font-size: 13.4vw;
+  }
+
+  .now__about {
+    margin-top: 0.35em;
+    font-size: clamp(19px, 5vw, 36px);
+  }
+
+  .now__title {
+    font-size: clamp(28px, var(--fit, 9vw), 84px);
+  }
+
+  .now__artist {
+    margin-top: 10px;
+    font-size: clamp(20px, 3.6vw, 36px);
+  }
+
+  .play {
+    width: 68px;
+    height: 68px;
+    border-width: 3px;
+  }
+
+  .play svg {
+    width: 38px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, var(--unit));
+    grid-template-rows: none;
+    grid-auto-rows: var(--unit);
+  }
+
+  .tile {
+    grid-column: var(--c) / span var(--w, 1);
+    grid-row: calc(var(--b) * 3 + var(--r)) / span var(--h, 1);
+  }
+
+  .liked {
+    --pip: 4px;
+    --cell: calc((var(--unit) * 2 + var(--gap) - var(--pip) * 6) / 7);
+  }
+
+  .liked__wall {
+    flex-direction: column;
+    gap: 30px;
+    align-items: stretch;
+  }
+
+  .liked__name {
+    width: 100%;
+    margin: 0;
+  }
+
+  .liked__name b {
+    font-size: 11.5vw;
+  }
+
+  .liked__name i {
+    margin-top: 8px;
+    font-size: clamp(20px, 3.6vw, 36px);
+  }
+
+  .year {
+    flex-direction: column;
+    gap: 34px;
+  }
+
+  .year > * {
+    flex: none;
+  }
+
+  .year__sum {
+    gap: 26px;
+  }
+
+  .year__number {
+    margin-top: 0;
+    font-size: 47vw;
+  }
+
+  .year__facts {
+    gap: 26px;
+    font-size: clamp(18px, 3vw, 30px);
+  }
+
+  .year__facts b {
+    font-size: 12.5vw;
+  }
+
+  .best .tile {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .best b {
+    font-size: 13vw;
+  }
+
+  .year__rest {
+    width: 100%;
+    height: auto;
+    gap: 14px;
+  }
+
+  .line {
+    gap: 12px;
+    font-size: 19px;
+  }
+
+  .line img {
+    height: 56px;
+  }
+
+  .faces {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, var(--unit));
+    grid-template-rows: none;
+    grid-auto-rows: var(--unit);
+  }
+
+  .face b {
+    right: 8px;
+    left: 11px;
+    font-size: calc(var(--unit) * 0.14);
+  }
+
+  .player {
+    left: 0;
+    bottom: 0;
+    flex-direction: column;
+  }
+
+  .player__video {
+    width: 100%;
+  }
+
+  .player__close {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 0;
+    place-items: center end;
+  }
+
+  .is-playing-video .hub > section {
+    padding-bottom: calc(56.25vw + 64px);
+  }
+
+  .is-playing-video .now__arx {
+    bottom: calc(22% + 20vw);
+  }
+
+  .is-playing-video .now__song {
+    min-height: 0;
+    bottom: calc(56.25vw + 44px);
+    padding-bottom: 18px;
+  }
+
+  .is-playing-video .hub > .now {
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .turn,
+  .hinge {
+    opacity: 1;
+  }
+
+  .door,
+  .hinge {
+    transform: none !important;
+  }
+}

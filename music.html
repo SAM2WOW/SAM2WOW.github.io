@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="What ARX has been listening to and liked, and the top songs of the year." />
+    <title>Arx Music App</title>
+    <meta name="theme-color" content="#e6007a" />
+    <link rel="canonical" href="https://arxu.gay/music" />
+    <link rel="icon" type="image/jpeg" href="/assets/arx-profile.jpg" />
+    <link rel="apple-touch-icon" href="/assets/arx-profile.jpg" />
+    <link rel="stylesheet" href="/css/music.css?v=20261231-17" />
+    <link rel="preconnect" href="https://yt3.googleusercontent.com" />
+    <script type="importmap">
+      { "imports": { "three": "/js/vendor/three.module.min.js" } }
+    </script>
+    <script src="/js/music.js?v=20261231-17" type="module"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="back" href="/" aria-label="Back to My ARX Space" title="My ARX Space" data-back>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11.5 5.5L5 12l6.5 6.5" /></svg>
+      </a>
+      <nav class="pivot" aria-label="Sections" data-pivot></nav>
+    </header>
+
+    <main class="hub" data-hub tabindex="0" aria-label="Music">
+      <section class="now" data-now data-name="now" aria-label="Last played">
+        <div class="now__cover"><img class="now__art" data-now-art alt="" referrerpolicy="no-referrer" hidden /></div>
+        <div class="now__arx" data-hero-stage data-mascot="music"></div>
+        <button class="now__poke" type="button" data-hero-poke aria-label="Poke ARX"></button>
+        <div class="now__intro">
+          <h1 class="now__app turn">Arx Music App</h1>
+          <p class="now__about turn" style="--i: 2">This is the music I'm listening to</p>
+        </div>
+        <div class="now__song">
+          <button class="play turn" style="--i: 4" type="button" data-now-play aria-label="Play" hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path class="play__go" d="M17 11v26l21-13z" />
+              <path class="play__stop" d="M15 12h6v24h-6zM27 12h6v24h-6z" />
+            </svg>
+          </button>
+          <div class="now__words" data-now-words>
+            <h2 class="now__title turn" style="--i: 5" data-now-title></h2>
+            <p class="now__artist turn" style="--i: 6" data-now-artist></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="recent" data-recent data-name="recent" aria-label="Recent" hidden>
+        <div class="tiles" data-tiles></div>
+      </section>
+
+      <section class="liked" data-liked data-name="liked" aria-label="Liked" hidden>
+        <div class="liked__wall">
+          <div class="heart" data-heart></div>
+          <p class="liked__name" data-liked-name><b></b><i></i></p>
+        </div>
+      </section>
+
+      <section class="year" data-year aria-label="Top songs this year" hidden>
+        <div class="year__sum">
+          <h2 class="year__number" data-year-number></h2>
+          <p class="year__facts" data-year-facts></p>
+        </div>
+        <div class="year__best" data-year-best></div>
+        <ol class="year__rest" data-year-rest start="2"></ol>
+      </section>
+
+      <section class="artists" data-artists data-name="artists" aria-label="Top artists" hidden>
+        <div class="faces" data-faces></div>
+      </section>
+    </main>
+
+    <button class="onward" type="button" data-onward aria-label="Next section" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12.5 5.5L19 12l-6.5 6.5" /></svg>
+    </button>
+
+    <aside class="player" data-player aria-label="Player" hidden>
+      <div class="player__video"><div data-player-video></div></div>
+      <button class="player__close" type="button" data-player-close aria-label="Close player">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
+    </aside>
+  </body>
+</html>
