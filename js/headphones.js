@@ -1,10 +1,10 @@
 /*
   ARX's headphones on the Music page, modelled on the Coloud Boom that Nokia sold
   with its Lumias in 2013, in pink and white. Everything that was coloured there
-  is pink, everything that was black (padding, cushions, straps, cable) is white.
+  is pink, everything that was black (padding, cushions, straps) is white. No cable.
 
   Measured in metres around the middle between the ears, ARX facing +Z, its left
-  at +X. The set hangs on the head bone; the cable also holds on to the body.
+  at +X. The set hangs on the head bone.
 */
 import * as THREE from "three";
 
@@ -18,7 +18,7 @@ const CENTER = [-0.002, 1.335, 0.006]; // between the ears, in the model's rest 
 // 0.12 to 0.15 above the centre, a little flat and leans forward to pass in front of the ears.
 const BAND = { x: 0.119, y: 0.14, end: 0.485, tilt: 0.23, ahead: 0.008, width: 0.0165 };
 // A cup is a cone cut short: wide at the cushion, a smaller flat disc outside.
-const CUP = { x: 0.134, radius: 0.0545, face: 0.79, depth: 0.029, toe: 0.3, lean: 0.05 };
+const CUP = { x: 0.134, back: 0.012, radius: 0.0545, face: 0.79, depth: 0.029, toe: 0.3, lean: 0.05 };
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -166,10 +166,9 @@ export const wearHeadphones = ({ model, paint, ink }) => {
   // the straight part of the cone, from near the cushion to near the disc
   const SIDE = { from: [R * 0.992, 0.0046], to: [R * (face + 0.03), depth * 0.9] };
   const slope = Math.atan2(SIDE.from[0] - SIDE.to[0], SIDE.to[1] - SIDE.from[1]);
-  let outlet = null; // where the cable leaves the left cup
   for (const side of [-1, 1]) {
     const cup = new THREE.Group();
-    cup.position.x = side * CUP.x;
+    cup.position.set(side * CUP.x, 0, -CUP.back);
     cup.rotation.set(0, side > 0 ? -CUP.toe : Math.PI + CUP.toe, 0);
     cup.rotateZ(CUP.lean);
     cup.updateMatrix();
@@ -188,15 +187,11 @@ export const wearHeadphones = ({ model, paint, ink }) => {
       node.quaternion.setFromUnitVectors(v3(1), normal);
       return node;
     };
-    // two staggered rows of holes, and the triangle the cable comes out of
+    part(cup, turned([[0, -0.003], [R * 0.5, -0.003]]), WHITE, false); // the cloth inside the cushion
+    // two staggered rows of holes
     for (let i = 0; i < 8; i++) {
       const hole = part(cup, turned([[0, 0], [0.0015, 0], [0.0014, 0.0003], [0, 0.0004]]), DEEP, false);
       onCone(hole, 0.92 + i * 0.07, i % 2 ? 0.52 : 0.2);
-    }
-    if (side > 0) {
-      const tip = new THREE.CylinderGeometry(0.0074, 0.0092, 0.0032, 3).rotateZ(-Math.PI / 2);
-      outlet = onCone(part(cup, tip, WHITE), 0.62, 0.36);
-      outlet.rotateX(Math.PI / 6);
     }
 
     // a flat strap: up from the cushion's edge, through the end of the band, back down
@@ -226,67 +221,4 @@ export const wearHeadphones = ({ model, paint, ink }) => {
       stroke.rotation.x = (tilt * Math.PI) / 4;
     }
   }
-
-  /* The cable --------------------------------------------------------------- */
-  // It hangs free from the left cup to the collar and then lies on the body.
-
-  const hold = (name, x, y, z) => ({ bone: bone(name), local: bone(name).worldToLocal(v3(x, y, z)), at: v3() });
-  const from = outlet.getWorldPosition(v3());
-  const plug = hold("Head", from.x, from.y, from.z);
-  const below = hold("Head", from.x + 0.001, from.y - 0.02, from.z + 0.005);
-  const collar = hold("Chest", 0.092, 1.115, 0.085);
-  const body = [hold("Chest", 0.083, 1.04, 0.088), hold("Spine", 0.079, 0.95, 0.077), hold("Spine", 0.083, 0.86, 0.081), hold("Hips", 0.09, 0.76, 0.084)];
-  const free = v3(); // the middle of the hanging part, on a spring
-  const speed = v3();
-  const rest = v3();
-  const LENGTH = 0.19;
-  const COUNT = 46;
-  const points = Array.from({ length: COUNT }, () => v3());
-  const curve = new THREE.CatmullRomCurve3([plug.at, below.at, free, collar.at, ...body.map((p) => p.at)], false, "centripetal");
-  const cable = bar(section(0.0042, 0.0016, 4, 12), COUNT, (t, out) => out.set(0.3, 0, 1));
-  cable.draw(points);
-  part(model, cable.geometry, WHITE);
-
-  const remote = new THREE.Group();
-  const spot = 0.5; // share of the cable above it
-  const shell = bar(section(0.0064, 0.0036, 3, 12), 9, (t, out) => out.set(0, 0, 1));
-  shell.draw(Array.from({ length: 9 }, (_, i) => v3(0, (i / 8 - 0.5) * 0.036, 0)));
-  part(remote, shell.geometry, PINK);
-  const button = part(remote, turned([[0, 0], [0.0036, 0], [0.0032, 0.0009], [0, 0.001]]).rotateY(-Math.PI / 2), WHITE, false);
-  button.position.z = 0.0036;
-  button.scale.y = 1.7;
-  model.add(remote);
-
-  const toModel = new THREE.Matrix4();
-  const basis = new THREE.Matrix4();
-  const along = v3();
-  const out = v3();
-  const across = v3();
-  let started = false;
-  return (dt) => {
-    model.updateWorldMatrix(true, true);
-    toModel.copy(model.matrixWorld).invert();
-    for (const pin of [plug, below, collar, ...body]) pin.at.copy(pin.local).applyMatrix4(pin.bone.matrixWorld).applyMatrix4(toModel);
-
-    // the closer head and collar are, the deeper the slack hangs
-    const gap = below.at.distanceTo(collar.at);
-    rest.lerpVectors(below.at, collar.at, 0.5);
-    rest.y -= 0.35 * Math.sqrt(Math.max(0, LENGTH * LENGTH - gap * gap));
-    rest.z += 0.012;
-    if (!started) free.copy(rest);
-    started = true;
-    const step = Math.min(dt, 1 / 30);
-    speed.addScaledVector(out.subVectors(rest, free), 150 * step).multiplyScalar(Math.exp(-7 * step));
-    free.addScaledVector(speed, step);
-
-    points.forEach((p, i) => curve.getPoint(i / (COUNT - 1), p));
-    cable.draw(points);
-
-    const i = Math.round(spot * (COUNT - 1));
-    along.subVectors(points[i - 1], points[i + 1]).normalize();
-    out.set(0.3, 0, 1).addScaledVector(along, -(along.x * 0.3 + along.z)).normalize();
-    across.crossVectors(along, out);
-    remote.quaternion.setFromRotationMatrix(basis.makeBasis(across, along, out));
-    remote.position.copy(points[i]);
-  };
 };

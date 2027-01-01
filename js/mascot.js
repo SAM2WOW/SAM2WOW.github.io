@@ -263,11 +263,10 @@ const start = async () => {
     mesh.parent.add(outline);
   }
 
-  let moveCable = () => {};
   if (listening) {
     // same ?v= as this file
     const { wearHeadphones } = await import(`./headphones.js${new URL(import.meta.url).search}`);
-    moveCable = wearHeadphones({ model, ink: makeInk(0.001), paint: (color) => new THREE.MeshToonMaterial({ color, gradientMap: ramp }) });
+    wearHeadphones({ model, ink: makeInk(0.001), paint: (color) => new THREE.MeshToonMaterial({ color, gradientMap: ramp }) });
   }
 
   const setFace = (name, value) => {
@@ -411,16 +410,17 @@ const start = async () => {
   };
 
   const GESTURES = {
-    // one paw pressed to the headphones, eyes shut
+    // palm pressed on the right cup, eyes shut
     cuff: {
       time: 4.3,
       own: ["armR"],
       run(t, clock) {
         const e = envelope(clock, this.time);
-        arm("R", 0.1 * e, 0.6 * e);
-        fore("R", 0.3 * e, 2.5 * e);
-        hand("R", -0.7 * e, 0.5 * e, 0.1 * e);
-        fingers("R", 0.25 * e);
+        arm("R", 0.29 * e, 0.86 * e, 0.34 * e);
+        fore("R", 2.5 * e, 0.32 * e);
+        add("RightForeArm", 0.79 * e);
+        hand("R", 0.21 * e, 0.1 * e, -0.45 * e);
+        fingers("R", 0.4 * e);
         add("Head", -0.04 * e, 0, -0.12 * e);
         face.Pleased = Math.max(face.Pleased, e);
         look.hold = e;
@@ -930,7 +930,6 @@ const start = async () => {
       turntable.position.set(0, bodyNow.y, 0);
       turntable.rotation.set(0, spin + look.x * 0.1 * follow, bodyNow.roll);
     }
-    moveCable(dt);
   };
 
   const render = () => {

@@ -20,7 +20,7 @@
   const isSmall = () => innerWidth < 760;
   const rand = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const VERSION = "20261231-17";
+  const VERSION = "20270101-10";
   const nextFrame = () => new Promise(requestAnimationFrame);
 
   // A DPR cap alone still allocates three 8 MP canvases on a 4K monitor.
