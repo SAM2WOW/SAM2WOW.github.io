@@ -1,0 +1,16 @@
+{% assign post = include.post %}
+<article class="entry" data-sleeve="{{ post.title | size | modulo: 4 }}">
+  <a class="date" href="{{ post.url }}" tabindex="-1" aria-hidden="true">
+    <svg viewBox="0 0 100 100"><use href="#flower" /></svg>
+    <span>{{ post.date | date: "%b" | downcase }}</span>
+    <b>{{ post.date | date: "%-d" }}</b>
+  </a>
+  <p class="when"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%Y.%m.%d %A" }}</time> {{ post.emoji }}</p>
+  <h2><a href="{{ post.url }}">{{ post.title | escape }}</a></h2>
+  <div class="text">
+{% if include.content %}{{ include.content }}{% else %}{{ post.content }}{% endif %}
+  </div>
+  {% if post.tags.size > 0 %}
+  <p class="labels">{% for tag in post.tags %}<a href="/blog/tags#{{ tag | slugify }}">#{{ tag | escape }}</a> {% endfor %}</p>
+  {% endif %}
+</article>

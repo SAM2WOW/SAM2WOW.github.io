@@ -1,0 +1,105 @@
+<!doctype html>
+{% if page.date %}{% assign sleeve = page.title | size | modulo: 4 %}{% else %}{% assign sleeve = page.sleeve | default: 0 %}{% endif %}<html lang="en" data-sleeve="{{ sleeve }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Arx's blog." />
+    <title>{% if page.title %}{{ page.title | escape }} - {% endif %}Arx Blog</title>
+    <meta name="theme-color" content="#ffdf7e" />
+    <script>
+      // old phones get the version they can show
+      if (/Opera Mini|IEMobile|Nokia|Asha|Series[ -]?40|S40|Symbian|MIDP|J2ME|NetFront|Obigo|Teleca/i.test(navigator.userAgent) && !/[?&]full=1/.test(location.search)) location.replace("/wap/blog/" + (/\/\d+\/\d+\/(.+)/.test(location.pathname) ? "#" + RegExp.$1 : ""));
+    </script>
+    <link rel="alternate" media="handheld" href="https://arxu.gay/wap/blog/" title="Low-data version" />
+    <link rel="canonical" href="https://arxu.gay{{ page.url | remove: 'index.html' | remove: '.html' }}" />
+    <link rel="alternate" type="application/rss+xml" title="Arx Blog" href="/blog/feed.xml" />
+    <link rel="icon" type="image/jpeg" href="/assets/arx-profile.jpg" />
+    <link rel="apple-touch-icon" href="/assets/arx-profile.jpg" />
+    <link rel="preload" as="image" href="/assets/blog/emoji.png" />
+    <link rel="stylesheet" href="/css/blog.css?v=20270101-13" />
+    <script>
+      // the pattern pops in once per visit
+      try {
+        if (!sessionStorage.getItem("arxBlog")) document.documentElement.classList.add("fresh");
+        sessionStorage.setItem("arxBlog", "1");
+      } catch (error) {}
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="flower" viewBox="0 0 100 100"><path d="M50 9A13.5 13.5 0 0 1 74.1 16.8A13.5 13.5 0 0 1 89 37.3A13.5 13.5 0 0 1 89 62.7A13.5 13.5 0 0 1 74.1 83.2A13.5 13.5 0 0 1 50 91A13.5 13.5 0 0 1 25.9 83.2A13.5 13.5 0 0 1 11 62.7A13.5 13.5 0 0 1 11 37.3A13.5 13.5 0 0 1 25.9 16.8A13.5 13.5 0 0 1 50 9Z" /></symbol>
+    </svg>
+
+    <div class="page">
+      <nav class="tabs" aria-label="Site">
+        <a href="/">home</a>
+        <a href="/photos">photos</a>
+        <a href="/music">music</a>
+        <a href="/blog/" aria-current="page">blog</a>
+        <a href="/chat">chat</a>
+      </nav>
+
+      <header class="head">
+        {% include blog/pattern.svg %}
+        <a class="name" href="/blog/">Arx Blog</a>
+        {% if sleeve == 1 %}{% assign artist = "Goter" %}
+        <button class="star star--walk" type="button" data-star aria-label="Boop Arx"><img src="/assets/blog/arx-walk.webp" width="695" height="720" alt="Arx waving in a Hawaiian shirt" /></button>
+        {% elsif sleeve == 2 %}{% assign artist = "Kola" %}
+        <button class="star star--round" type="button" data-star aria-label="Boop Arx"><img src="/assets/blog/arx-taiko.webp" width="560" height="560" alt="Arx holding Don-chan from Taiko no Tatsujin" /></button>
+        {% elsif sleeve == 3 %}{% assign artist = "沅未wei" %}
+        <button class="star star--tiny" type="button" data-star aria-label="Boop Arx"><img src="/assets/blog/arx-tiny.webp" width="345" height="370" alt="A tiny Arx" /></button>
+        {% else %}{% assign artist = "Goter" %}
+        <button class="star" type="button" data-star aria-label="Boop Arx"><img src="/assets/blog/arx-hooray.webp" width="759" height="904" alt="Arx jumping for joy" /></button>
+        {% endif %}
+      </header>
+
+      <div class="paper">
+      <main class="main">
+{{ content }}
+      </main>
+
+      <aside class="side" aria-label="More">
+        <section data-cal hidden>
+          <h3>{% include blog/calendar.svg %}</h3>
+        </section>
+
+        {% if site.tags.size > 0 %}
+        <section>
+          <h3>{% include blog/tags.svg %}</h3>
+          <ul>
+            {% assign tags = site.tags | sort %}
+            {% for tag in tags %}
+            <li><a href="/blog/tags#{{ tag[0] | slugify }}">{{ tag[0] | escape }}</a> ({{ tag[1].size }})</li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+
+        <section>
+          <h3>{% include blog/archive.svg %}</h3>
+          <ul>
+            {% assign month = "" %}
+            {% for entry in site.posts %}
+            {% assign this_month = entry.date | date: "%Y.%m" %}
+            {% if this_month != month %}
+            {% assign month = this_month %}
+            <li><a href="/blog/archive#{{ entry.date | date: '%Y-%m' }}">{{ this_month }}</a></li>
+            {% endif %}
+            {% endfor %}
+          </ul>
+        </section>
+
+        <p class="rss"><a href="/blog/feed.xml">RSS</a></p>
+      </aside>
+
+      <footer class="foot">Arx drawn by {{ artist }}{% if artist != "沅未wei" %} and 沅未wei{% endif %}</footer>
+      </div>
+    </div>
+
+    <script type="application/json" data-posts>
+      [{% for entry in site.posts %}{% unless forloop.first %},{% endunless %}["{{ entry.date | date: '%Y-%m-%d' }}", {{ entry.url | jsonify }}, {{ entry.title | jsonify }}]{% endfor %}]
+    </script>
+    <script src="/js/emoji.js?v=20270101-13"></script>
+    <script src="/js/blog.js?v=20270101-13"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+---
+layout: blog
+title: archive
+sleeve: 1
+---
+{% assign month = "" %}
+<div class="thread">
+  {% for entry in site.posts %}
+  {% assign this_month = entry.date | date: "%B %Y" %}
+  {% if this_month != month %}
+  {% assign month = this_month %}
+  <h2 class="group" id="{{ entry.date | date: '%Y-%m' }}">{{ this_month }}</h2>
+  {% endif %}
+  {% include blog/line.html post=entry %}
+  {% endfor %}
+</div>
+<img class="end" src="/assets/blog/arx-tiny.webp" width="340" height="364" alt="" loading="lazy" />

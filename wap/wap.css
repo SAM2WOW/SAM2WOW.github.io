@@ -1,4 +1,8 @@
-/* Low-data stylesheet for Opera Mini and classic 240/320px mobile screens. */
+/*
+  The home page for Opera Mini and classic phones: the Aero look of the full
+  site, drawn with tiny strips instead of effects. No layout needs more than
+  240px, and anything newer than 2010 is only a finishing touch.
+*/
 html,
 body {
   margin: 0;
@@ -6,264 +10,277 @@ body {
 }
 
 body {
-  color: #173e58;
-  background: #75c8ea;
-  font-family: Arial, Helvetica, sans-serif;
+  color: #1d3a4d;
+  background: #2472ad;
+  font-family: "Segoe UI", "Segoe WP", Arial, Helvetica, sans-serif;
   font-size: 13px;
-  line-height: 1.35;
+  line-height: 1.45;
   text-align: center;
 }
 
+img {
+  border: 0;
+}
+
 #page {
-  width: 94%;
-  max-width: 340px;
+  max-width: 480px;
   margin: 0 auto;
-  padding: 7px 0 12px;
+  padding: 0 0 14px;
   text-align: left;
 }
 
 #top {
-  margin-bottom: 7px;
-  padding: 7px 8px;
-  border: 1px solid #196493;
+  margin: 0;
   color: #ffffff;
-  background: #126fa8;
-  text-shadow: 1px 1px 0 #06476d;
-}
-
-#top strong {
   font-size: 17px;
-  letter-spacing: 1px;
+  text-align: center;
 }
 
-#top span {
-  float: right;
-  padding-top: 3px;
-  font-size: 10px;
-  text-transform: uppercase;
-}
-
-.notice {
-  margin: 0 0 8px;
-  padding: 6px 7px;
-  border: 1px solid #d3a100;
-  color: #5a4300;
-  background: #fff7bf;
-  font-size: 11px;
-}
-
-.window {
-  margin: 0 0 9px;
-  padding: 3px;
-  border: 1px solid #163e58;
-  background: #3f94c8;
-}
-
-.titlebar {
-  min-height: 18px;
-  padding: 3px 6px;
-  border-bottom: 1px solid #1b5e86;
-  color: #062d49;
-  background: #bde9fb;
-  font-weight: bold;
-  line-height: 18px;
-  text-shadow: 1px 1px 0 #ffffff;
-}
-
-.status-dot,
-.online {
-  color: #168d18;
-}
-
-.content {
-  padding: 8px;
-  border: 1px solid #ffffff;
-  color: #263e4c;
-  background: #f8fdff;
-}
-
-.content p {
-  margin: 4px 0 8px;
+#top img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 a {
-  color: #075b9b;
+  color: #0a62a0;
 }
 
-a:visited {
-  color: #70458f;
+/* the glass bar of buttons */
+.bar {
+  width: 96%;
+  margin: -12px auto 9px;
+  padding: 1px;
+  position: relative;
+  border: 1px solid #e8f5fc;
+  background: #5c9ac4;
+  border-radius: 9px;
+  box-shadow: 0 2px 5px #144a73;
 }
 
-.avatar {
-  float: left;
-  display: block;
-  margin: 0 9px 5px 0;
-  padding: 3px;
-  border: 1px solid #7e9fb0;
-  background: #d9f7ff;
-}
-
-.identity {
-  min-width: 0;
-}
-
-.identity h1 {
-  margin: 0;
-  color: #166d9d;
-  font-size: 22px;
-  line-height: 1.15;
-}
-
-.identity .online {
-  margin: 0 0 2px;
-  font-size: 10px;
-}
-
-.message {
-  padding: 5px;
-  border: 1px solid #c4d8e2;
-  color: #415966;
-  background: #edf7fb;
-  font-size: 11px;
-}
-
-.clear {
-  clear: both;
-  height: 0;
-  overflow: hidden;
-}
-
-.sparkles {
-  margin: -2px 0 6px;
-  color: #ffffff;
-  font-weight: bold;
-  letter-spacing: 3px;
-  text-align: center;
-  text-shadow: 1px 1px 0 #17729d;
-}
-
-.intro {
-  color: #305b73;
-  font-size: 12px;
+.bar td {
+  padding: 2px;
   text-align: center;
 }
 
-.links {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.links li {
-  margin: 4px 0;
-}
-
-.links a {
+.bar a {
   display: block;
-  padding: 6px 8px;
-  border: 1px solid #78a7bf;
-  color: #124e72;
-  background: #dff5ff;
-  font-weight: bold;
+  height: 30px;
+  border: 1px solid #3f7697;
+  color: #0b2a3f;
+  background: #def3fc url(assets/tab.png) 0 0 repeat-x;
+  font-size: 13px;
+  line-height: 30px;
   text-decoration: none;
+  border-radius: 6px;
+}
+
+.bar .on {
+  background: #c9ecfb url(assets/tab-on.png) 0 0 repeat-x;
+}
+
+/* windows */
+.window {
+  margin: 0 2% 10px;
+  padding: 0 5px 5px;
+  border: 1px solid #16364d;
+  background: #a9c4d9;
+  border-radius: 7px;
+  box-shadow: 0 2px 6px #144a73;
+}
+
+.titlebar {
+  height: 27px;
+  margin: 0 -5px;
+  overflow: hidden;
+  padding: 0 7px;
+  color: #06151f;
+  background: #a9c4d9 url(assets/bar.png) 0 0 repeat-x;
+  font-size: 12px;
+  line-height: 27px;
+  text-shadow: 0 0 6px #ffffff, 0 0 6px #ffffff;
+  border-radius: 6px 6px 0 0;
+}
+
+.titlebar .buttons {
+  float: right;
+}
+
+.icon {
+  margin: -3px 3px 0 0;
+  vertical-align: middle;
+}
+
+.content {
+  padding: 10px;
+  border: 1px solid #5c7c92;
+  background: #f6fbfe;
+}
+
+.content p {
+  margin: 0 0 9px;
+}
+
+.content h1,
+.content h2 {
+  margin: 0;
+  color: #174a68;
+  font-weight: normal;
+  line-height: 1.3;
+}
+
+.content h1 {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.content h2 {
+  margin-top: 8px;
+  font-size: 17px;
 }
 
 .center {
   text-align: center;
 }
 
-.center h2 {
-  margin: 6px 0 2px;
-  color: #155b82;
-  font-size: 15px;
-}
-
-.sushi {
+.banner {
   display: block;
   width: 100%;
+  height: auto;
+}
+
+.messenger {
+  padding: 0;
+}
+
+.messenger .inside {
+  padding: 8px 10px 4px;
+}
+
+.online {
+  color: #2f8f16;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.message {
+  padding: 7px 9px;
+  border: 1px solid #b9ced9;
+  background: #ffffff;
+  text-align: left;
+  border-radius: 4px;
+}
+
+.message span {
+  color: #6a8596;
+  font-size: 11px;
+}
+
+.pixel {
+  vertical-align: middle;
+}
+
+/* glossy buttons, two in a row */
+.links {
+  width: 100%;
+  border-collapse: separate;
+}
+
+.links td {
+  width: 50%;
+  padding: 2px;
+}
+
+.links a {
+  display: block;
+  height: 32px;
+  padding: 0 0 0 7px;
+  overflow: hidden;
+  border: 1px solid #7c8a91;
+  color: #17232a;
+  background: #f3f5f6 url(assets/button.png) 0 0 repeat-x;
+  line-height: 32px;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+
+.photo {
+  width: 92%;
   max-width: 240px;
   height: auto;
-  margin: 0 auto;
-  border: 1px solid #829da9;
+  padding: 3px;
+  border: 1px solid #8ca4b2;
+  background: #ffffff;
 }
 
 .progress {
-  height: 13px;
-  margin: 7px 0 3px;
-  padding: 2px;
-  border: 1px solid #768d99;
-  background: #ffffff;
+  width: 90%;
+  height: 15px;
+  margin: 9px auto 5px;
+  padding: 1px;
+  border: 1px solid #71828b;
+  background: #f4f6f6;
   text-align: left;
+  border-radius: 4px;
 }
 
 .progress span {
   display: block;
   width: 72%;
-  height: 13px;
-  background: #45b943;
+  height: 15px;
+  background: #5fc936 url(assets/green.png) 0 0 repeat-x;
+  border-radius: 2px;
 }
 
 .small {
-  color: #607783;
-  font-size: 10px;
+  color: #5b7686;
+  font-size: 11px;
 }
 
-.game img {
-  float: left;
-  margin: 0 9px 0 0;
-  border: 2px solid #7ab8d6;
+.game {
+  padding: 4px;
+  border: 4px solid #45b5e4;
+  background: #ffffff;
 }
 
-.game p {
-  line-height: 1.45;
+.game td {
+  vertical-align: middle;
 }
 
-.nav {
-  margin: 7px 0;
-  padding: 7px;
-  border: 1px solid #1373a5;
-  color: #184965;
-  background: #dff7ff;
+.trophy {
+  width: 100%;
+  max-width: 272px;
+  height: auto;
+}
+
+.rating {
+  padding: 1px 6px;
+  color: #ffffff;
+  background: #5a6673;
+  font-weight: bold;
+}
+
+.between {
+  height: 34px;
+  margin: 0 0 8px;
+  overflow: hidden;
   text-align: center;
-}
-
-.nav p {
-  margin: 5px 0 0;
-  font-size: 10px;
 }
 
 .footer {
-  padding: 3px;
+  padding: 2px 10px;
   color: #ffffff;
-  font-size: 9px;
-  line-height: 1.5;
+  font-size: 11px;
   text-align: center;
-  text-shadow: 1px 1px 0 #165a7f;
+}
+
+.footer a {
+  color: #ffffff;
 }
 
 @media screen and (max-width: 260px) {
-  #page {
-    width: 96%;
-  }
-
-  #top span {
-    display: block;
-    float: none;
-    padding: 0;
-  }
-
-  .avatar {
-    float: none;
-    width: 96px;
-    height: 96px;
-    margin: 0 auto 6px;
-  }
-
-  .identity {
-    text-align: center;
-  }
-
-  .message {
-    text-align: left;
+  .bear {
+    display: none;
   }
 }

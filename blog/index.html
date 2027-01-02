@@ -1,0 +1,9 @@
+---
+layout: blog
+---
+<div class="thread">
+{% for entry in site.posts limit: 15 %}
+{% include blog/entry.html post=entry %}
+{% endfor %}
+</div>
+{% if site.posts.size > 15 %}<p class="older"><a href="/blog/archive">older</a></p>{% else %}<img class="end" src="/assets/blog/arx-tiny.webp" width="340" height="364" alt="" loading="lazy" />{% endif %}

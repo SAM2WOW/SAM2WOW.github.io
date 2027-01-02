@@ -1,0 +1,12 @@
+# GitHub Pages builds the blog with this (_posts, blog, _layouts, _includes).
+# Every other page on the site is a plain file and is not touched by it.
+title: Arx Blog
+url: https://arxu.gay
+permalink: /blog/:year/:month/:title
+future: true
+kramdown:
+  input: GFM
+  hard_wrap: true
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }

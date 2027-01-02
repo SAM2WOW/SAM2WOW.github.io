@@ -1,0 +1,270 @@
+/*
+  The blog for Opera Mini and classic phones, and the page that posts to it.
+  Same wallpaper, tabs, header and flowers as the full blog, as small pictures.
+*/
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  color: #4b2f31;
+  background: #ffdf7e url(assets/flowers.png) 50% 0;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+img {
+  border: 0;
+}
+
+a {
+  color: #2b7fae;
+}
+
+#page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 7px 0 16px;
+}
+
+/* folder tabs */
+.tabs {
+  margin-left: 8px;
+}
+
+.tabs td {
+  padding: 0 4px 0 0;
+}
+
+.tabs a {
+  display: block;
+  padding: 3px 13px;
+  color: #4b2f31;
+  background: #fff3cd;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 10px 10px 0 0;
+}
+
+.tabs .on {
+  background: #ff8ba5;
+}
+
+#head {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.paper {
+  padding: 8px 12px 10px 6px;
+  background: #ffffff;
+}
+
+/* one flower for each entry, on a dotted line */
+.entry {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.entry td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.line {
+  background: url(assets/dots.png) 50% 0 repeat-y;
+  text-align: center;
+}
+
+.date {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+}
+
+.date img {
+  display: block;
+}
+
+.date span {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 48px;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 12px;
+  text-align: center;
+}
+
+.date b {
+  display: block;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.entry .text {
+  padding: 3px 0 26px 8px;
+}
+
+.when {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px;
+}
+
+.entry h2 {
+  margin: 0 0 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.text p {
+  margin: 0 0 10px;
+}
+
+.text em {
+  color: #9c8583;
+  font-style: normal;
+}
+
+.text img {
+  max-width: 100%;
+  height: auto;
+}
+
+.text .px,
+.px {
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  -ms-interpolation-mode: nearest-neighbor;
+  image-rendering: pixelated;
+}
+
+.labels {
+  color: #d9607c;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+}
+
+.end {
+  margin-left: 3px;
+}
+
+.older {
+  margin: 14px 0 0 8px;
+}
+
+.foot {
+  margin: 6px 0 0;
+  color: #9c8583;
+  font-size: 10px;
+  text-align: right;
+}
+
+/* writing a post */
+.strip {
+  height: 58px;
+  padding: 0 10px 0 16px;
+  overflow: hidden;
+  background: #ff8ba5;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 58px;
+}
+
+.strip img {
+  float: right;
+}
+
+.form {
+  padding: 12px 14px;
+  background: #ffffff;
+}
+
+.form p {
+  margin: 0 0 12px;
+}
+
+.form h2 {
+  margin: 0 0 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+}
+
+.form strong {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.wide {
+  box-sizing: border-box;
+  width: 98%;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 14px;
+}
+
+.box {
+  padding: 5px;
+  border: 2px solid #ffc6d4;
+  color: #4b2f31;
+  background: #fffaf3;
+  border-radius: 6px;
+}
+
+.pick {
+  white-space: nowrap;
+}
+
+.button {
+  padding: 6px 22px;
+  border: 0;
+  color: #ffffff;
+  background: #ef5f86;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 14px;
+  -webkit-appearance: none;
+}
+
+.quiet {
+  color: #4b2f31;
+  background: #ffe9a8;
+  font-size: 13px;
+}
+
+.notice {
+  margin: 0;
+  padding: 8px 16px;
+  background: #fff3cd;
+  font-weight: bold;
+}
+
+.small {
+  color: #9c8583;
+  font-size: 11px;
+}
+
+/* sharper screens: emoji at twice the pixels, like the full blog */
+@media screen and (min-resolution: 144dpi), screen and (-webkit-min-device-pixel-ratio: 1.5) {
+  .text .px,
+  .px {
+    width: 24px;
+    height: 24px;
+  }
+
+  body {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+}

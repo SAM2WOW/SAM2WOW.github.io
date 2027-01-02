@@ -1,0 +1,21 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Arx Blog</title>
+    <link>https://arxu.gay/blog/</link>
+    <description>Arx's blog</description>
+    {% for entry in site.posts limit: 20 %}
+    <item>
+      <title>{{ entry.title | xml_escape }}</title>
+      <link>https://arxu.gay{{ entry.url }}</link>
+      <guid>https://arxu.gay{{ entry.url }}</guid>
+      <pubDate>{{ entry.date | date: "%a, %d %b %Y %H:%M:%S %z" }}</pubDate>
+      {% for tag in entry.tags %}<category>{{ tag | xml_escape }}</category>{% endfor %}
+      <description>{{ entry.content | xml_escape }}</description>
+    </item>
+    {% endfor %}
+  </channel>
+</rss>

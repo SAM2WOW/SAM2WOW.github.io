@@ -1,0 +1,16 @@
+---
+layout: blog
+title: tags
+sleeve: 3
+---
+{% assign tags = site.tags | sort %}
+<div class="tagged">
+  {% for tag in tags %}
+  <section class="thread" id="{{ tag[0] | slugify }}">
+    <h2 class="group">#{{ tag[0] | escape }}</h2>
+    {% for entry in tag[1] %}
+    {% include blog/line.html post=entry %}
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>

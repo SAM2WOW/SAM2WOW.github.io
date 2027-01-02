@@ -1,0 +1,10 @@
+---
+layout: blog
+---
+<div class="thread">
+{% include blog/entry.html post=page content=content %}
+</div>
+<p class="turn">
+  {% if page.previous %}<a class="turn__older" href="{{ page.previous.url }}">{{ page.previous.title | escape }}</a>{% endif %}
+  {% if page.next %}<a class="turn__newer" href="{{ page.next.url }}">{{ page.next.title | escape }}</a>{% endif %}
+</p>

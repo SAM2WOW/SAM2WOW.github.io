@@ -1,0 +1,56 @@
+---
+layout: null
+---
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="HandheldFriendly" content="true" />
+    <meta name="MobileOptimized" content="320" />
+    <meta name="description" content="Arx's blog for Opera Mini and classic mobile phones." />
+    <meta name="theme-color" content="#ffdf7e" />
+    <title>Arx Blog</title>
+    <link rel="canonical" href="https://arxu.gay/blog/" />
+    <link rel="stylesheet" type="text/css" href="../blog.css?v=1" />
+  </head>
+  <body>
+    <div id="page">
+      <table class="tabs" id="top" cellspacing="0" cellpadding="0">
+        <tr>
+          <td><a href="../">home</a></td>
+          <td><a class="on" href="./">blog</a></td>
+          <td><a href="/?full=1">full site</a></td>
+        </tr>
+      </table>
+      <img id="head" src="../assets/blog.png" width="540" height="309" alt="Arx Blog" />
+
+      <div class="paper">
+        {% for post in site.posts limit: 10 %}
+        {% capture title %}{{ post.title | escape }}{% endcapture %}
+        <table class="entry" id="{{ post.url | split: '/' | last }}" cellspacing="0" cellpadding="0">
+          <tr>
+            <td class="line" width="54"><div class="date"><img src="../assets/flower-{{ post.title | size | modulo: 4 }}.png" width="48" height="48" alt="" /><span>{{ post.date | date: "%b" | downcase }}<b>{{ post.date | date: "%-d" }}</b></span></div></td>
+            <td class="text">
+              <div class="when">{{ post.date | date: "%Y.%m.%d %A" }} {% include wap/px.html text=post.emoji %}</div>
+              <h2>{% include wap/px.html text=title %}</h2>
+              {% include wap/px.html text=post.content %}
+              {% if post.tags.size > 0 %}<div class="labels">{% for tag in post.tags %}#{{ tag | escape }} {% endfor %}</div>{% endif %}
+            </td>
+          </tr>
+        </table>
+        {% endfor %}
+        <img class="end" src="../assets/tiny.png" width="54" height="58" alt="" />
+
+        {% if site.posts.size > 10 %}
+        <div class="older">
+          {% for post in site.posts offset: 10 %}{{ post.date | date: "%Y.%m.%d" }} <a href="{{ post.url }}?full=1">{{ post.title | escape }}</a><br />
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="foot"><a href="#top">top</a> &#160; Arx drawn by Goter and &#27781;&#26410;wei</div>
+      </div>
+    </div>
+  </body>
+</html>
